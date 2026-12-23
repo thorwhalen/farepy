@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -11,11 +12,38 @@ from farepy.base import SearchRequest, SearchResult
 DEFAULT_CACHE_DIR = Path.home() / ".local" / "share" / "farepy" / "cache"
 DEFAULT_TTL_HOURS = 24
 
+_PLAIN_NAME = re.compile(r"[A-Za-z0-9_-]+")
+
 
 def _cache_dir(cache_dir: str | None = None) -> Path:
     d = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def _plain_name(name: str, *, what: str) -> str:
+    """Return ``name`` if it is letters, digits, ``_`` and ``-`` only, else raise.
+
+    >>> _plain_name("2026-04-18_MRS_REK_0123456789ab", what="cache id")
+    '2026-04-18_MRS_REK_0123456789ab'
+    >>> _plain_name("a/b", what="cache id")
+    Traceback (most recent call last):
+    ...
+    ValueError: Invalid cache id: 'a/b'. Expected letters, digits, '_' and '-' only.
+    """
+    if not isinstance(name, str) or not _PLAIN_NAME.fullmatch(name):
+        raise ValueError(
+            f"Invalid {what}: {name!r}. Expected letters, digits, '_' and '-' only."
+        )
+    return name
+
+
+def _entry_path(folder: Path, filename: str) -> Path:
+    """The path of the cache file ``filename``, which must be directly in ``folder``."""
+    path = folder / filename
+    if path.resolve().parent != folder.resolve():
+        raise ValueError(f"Cache entry {filename!r} is not inside the cache folder")
+    return path
 
 
 def cache_key(request: SearchRequest, sources: list[str]) -> str:
@@ -36,11 +64,14 @@ def cache_key(request: SearchRequest, sources: list[str]) -> str:
 
 
 def _cache_filename(request: SearchRequest, sources: list[str]) -> str:
-    h = cache_key(request, sources)
-    ret = f"_{request.return_date}" if request.return_date else ""
-    return (
-        f"{request.departure_date}_{request.origin}_{request.destination}{ret}_{h}.json"
-    )
+    parts = [
+        _plain_name(request.departure_date, what="departure date"),
+        _plain_name(request.origin, what="origin"),
+        _plain_name(request.destination, what="destination"),
+    ]
+    if request.return_date:
+        parts.append(_plain_name(request.return_date, what="return date"))
+    return "_".join([*parts, cache_key(request, sources)]) + ".json"
 
 
 def get_cached(
@@ -52,8 +83,7 @@ def get_cached(
 ) -> dict | None:
     """Return cached result dict if fresh, else None."""
     d = _cache_dir(cache_dir)
-    fname = _cache_filename(request, sources)
-    path = d / fname
+    path = _entry_path(d, _cache_filename(request, sources))
 
     if not path.exists():
         return None
@@ -86,7 +116,7 @@ def put_cache(
     """Cache a SearchResult. Returns the cache filename."""
     d = _cache_dir(cache_dir)
     fname = _cache_filename(result.request, sources)
-    path = d / fname
+    path = _entry_path(d, fname)
 
     data = asdict(result)
     # Strip raw source data from cache to save space
@@ -126,9 +156,13 @@ def list_cached_searches(*, cache_dir: str | None = None) -> list[dict]:
 
 
 def get_cached_result(cache_id: str, *, cache_dir: str | None = None) -> dict:
-    """Get a specific cached result by its ID (filename stem)."""
-    d = _cache_dir(cache_dir)
-    path = d / f"{cache_id}.json"
+    """Get a specific cached result by its ID (filename stem).
+
+    A cache id is a plain name, as :func:`list_cached_searches` gives it: letters,
+    digits, ``_`` and ``-``. Anything else raises ``ValueError``.
+    """
+    filename = f"{_plain_name(cache_id, what='cache id')}.json"
+    path = _entry_path(_cache_dir(cache_dir), filename)
 
     if not path.exists():
         raise FileNotFoundError(f"Cache entry not found: {cache_id}")

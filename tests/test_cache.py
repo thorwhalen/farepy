@@ -194,3 +194,62 @@ def test_clear_cache_removes_json_entries_only(tmp_path):
     assert cache.list_cached_searches(cache_dir=str(tmp_path)) == []
     assert (tmp_path / "notes.txt").exists()
     assert cache.clear_cache(cache_dir=str(tmp_path)) == {"cleared": 0}
+
+
+# --- a cache id is a plain name -------------------------------------------------
+
+NOT_PLAIN = ["", ".", "..", "a/b", "../a", "/a", "a\\b", "a.b", "a b", "a\n", "a\x00", "é", None, 7]
+
+
+@pytest.mark.parametrize("cache_id", NOT_PLAIN)
+def test_a_cache_id_is_a_plain_name(tmp_path, cache_id):
+    with pytest.raises(ValueError, match="cache id"):
+        cache.get_cached_result(cache_id, cache_dir=str(tmp_path))
+
+
+@pytest.mark.parametrize("name", [n for n in NOT_PLAIN if n])
+@pytest.mark.parametrize("field", ["origin", "destination", "departure_date", "return_date"])
+def test_the_parts_of_a_cache_id_are_plain_names(tmp_path, field, name):
+    request = _request(**{field: name})
+    with pytest.raises(ValueError, match=field.replace("_", " ")):
+        cache.get_cached(request, SOURCES, cache_dir=str(tmp_path))
+    with pytest.raises(ValueError, match=field.replace("_", " ")):
+        cache.put_cache(_result(request), SOURCES, cache_dir=str(tmp_path))
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("field", ["origin", "destination", "departure_date"])
+def test_only_the_return_date_may_be_missing(tmp_path, field):
+    with pytest.raises(ValueError, match=field.replace("_", " ")):
+        cache.put_cache(_result(_request(**{field: ""})), SOURCES, cache_dir=str(tmp_path))
+
+
+def test_an_entry_is_a_file_of_the_cache_folder_itself(tmp_path):
+    folder, elsewhere = tmp_path / "cache", tmp_path / "elsewhere.json"
+    folder.mkdir()
+    elsewhere.write_text("{}")
+    fname = cache._cache_filename(_request(), SOURCES)
+    try:
+        (folder / fname).symlink_to(elsewhere)
+    except OSError:
+        pytest.skip("no symlinks here")
+    kw = dict(cache_dir=str(folder))
+    with pytest.raises(ValueError, match="cache folder"):
+        cache.get_cached_result(fname[: -len(".json")], **kw)
+    with pytest.raises(ValueError, match="cache folder"):
+        cache.get_cached(_request(), SOURCES, **kw)
+    with pytest.raises(ValueError, match="cache folder"):
+        cache.put_cache(_result(), SOURCES, **kw)
+    assert elsewhere.read_text() == "{}"
+
+
+def test_the_cache_folder_may_itself_be_a_link(tmp_path):
+    (tmp_path / "real").mkdir()
+    try:
+        (tmp_path / "link").symlink_to(tmp_path / "real", target_is_directory=True)
+    except OSError:
+        pytest.skip("no symlinks here")
+    kw = dict(cache_dir=str(tmp_path / "link"))
+    fname = cache.put_cache(_result(), SOURCES, **kw)
+    assert cache.get_cached(_request(), SOURCES, **kw) is not None
+    assert cache.get_cached_result(fname[: -len(".json")], **kw)["cached"] is True
