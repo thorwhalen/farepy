@@ -1,4 +1,4 @@
-> built 2026-12-23 02:31 UTC from d9319c4 (main) · farepy 0.1.11. Details: build_info.json
+> built 2026-12-23 11:02 UTC from 07f0efd (main) · farepy 0.1.12. Details: build_info.json
 
 # index.html.md
 
@@ -82,7 +82,8 @@ result = search_flights(
 ### Batch search
 
 Search multiple routes and dates in one call. Combinations run sequentially to
-respect API rate limits; caching avoids re-querying repeated combinations.
+respect API rate limits; caching avoids re-querying repeated combinations, unless a
+source failed.
 
 ```python
 from farepy import batch_search
@@ -110,7 +111,7 @@ DUB-STN  2026-08-01
 
 ### Cache
 
-Results are cached locally for 24 hours by default (in `~/.local/share/farepy/cache/`).
+Results are cached locally for 24 hours by default (in `~/.local/share/farepy/cache/`). A result in which a source failed (see `sources_failed`) is returned to you but not cached, so the next search asks the sources again.
 
 ```python
 from farepy import list_cached_searches, get_cached_result, clear_cache
@@ -325,7 +326,7 @@ Parse a batch file and run all searches.
 Run a cartesian product of legs x departure_dates x return_dates.
 
 Each combination is searched sequentially to respect API rate limits.
-Caching ensures repeated combinations are not re-queried.
+Caching ensures repeated combinations are not re-queried, unless a source failed.
 
 * **Parameters:**
   * **legs** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – List of IATA pairs, e.g. [“MRS-REK”, “CDG-KEF”]
@@ -371,13 +372,13 @@ JSON file-based caching for flight search results.
 
 ### Functions
 
-| [`cache_key`](_autosummary/farepy.cache.html.md#farepy.cache.cache_key)(request, sources)                        | Generate a deterministic cache key from search parameters.   |
-|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
-| [`clear_cache`](_autosummary/farepy.cache.html.md#farepy.cache.clear_cache)(\*[, cache_dir])                       | Clear all cached results.                                    |
-| [`get_cached`](_autosummary/farepy.cache.html.md#farepy.cache.get_cached)(request, sources, \*[, cache_dir, ...]) | Return cached result dict if fresh, else None.               |
-| [`get_cached_result`](_autosummary/farepy.cache.html.md#farepy.cache.get_cached_result)(cache_id, \*[, cache_dir])       | Get a specific cached result by its ID (filename stem).      |
-| [`list_cached_searches`](_autosummary/farepy.cache.html.md#farepy.cache.list_cached_searches)(\*[, cache_dir])              | Return summaries of all cached results.                      |
-| [`put_cache`](_autosummary/farepy.cache.html.md#farepy.cache.put_cache)(result, sources, \*[, cache_dir])        | Cache a SearchResult.                                        |
+| [`cache_key`](_autosummary/farepy.cache.html.md#farepy.cache.cache_key)(request, sources)                        | Generate a deterministic cache key from search parameters.                |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`clear_cache`](_autosummary/farepy.cache.html.md#farepy.cache.clear_cache)(\*[, cache_dir])                       | Clear all cached results.                                                 |
+| [`get_cached`](_autosummary/farepy.cache.html.md#farepy.cache.get_cached)(request, sources, \*[, cache_dir, ...]) | Return cached result dict if fresh and complete, else None.               |
+| [`get_cached_result`](_autosummary/farepy.cache.html.md#farepy.cache.get_cached_result)(cache_id, \*[, cache_dir])       | Get a specific cached result by its ID (filename stem), whatever its age. |
+| [`list_cached_searches`](_autosummary/farepy.cache.html.md#farepy.cache.list_cached_searches)(\*[, cache_dir])              | Return summaries of all cached results.                                   |
+| [`put_cache`](_autosummary/farepy.cache.html.md#farepy.cache.put_cache)(result, sources, \*[, cache_dir])        | Cache a SearchResult.                                                     |
 
 ### farepy.cache.cache_key(request, sources)
 
@@ -395,8 +396,9 @@ Clear all cached results. Returns count of files removed.
 
 ### farepy.cache.get_cached(request, sources, `*`, cache_dir=None, ttl_hours=24)
 
-Return cached result dict if fresh, else None.
+Return cached result dict if fresh and complete, else None.
 
+An entry in which a source failed is a miss, so that the sources are asked again.
 Raises `ValueError` if an airport or a date of the request is not a plain name.
 
 * **Return type:**
@@ -404,7 +406,9 @@ Raises `ValueError` if an airport or a date of the request is not a plain name.
 
 ### farepy.cache.get_cached_result(cache_id, `*`, cache_dir=None)
 
-Get a specific cached result by its ID (filename stem).
+Get a specific cached result by its ID (filename stem), whatever its age.
+
+Check its `sources_failed`: earlier versions also stored partial results.
 
 A cache id is a plain name: letters, digits, `_` and `-`. Anything else
 raises `ValueError`.
@@ -460,7 +464,8 @@ Search for flights across selected sources.
   * **inbound_departure_before** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – HH:MM filter
   * **inbound_arrival_after** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – HH:MM filter
   * **inbound_arrival_before** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – HH:MM filter
-  * **use_cache** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to use cached results
+  * **use_cache** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to use cached results. A result with failed sources is
+    returned but never cached, so the next call asks the sources again.
   * **cache_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Override default cache directory
   * **cache_ttl_hours** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Cache time-to-live in hours
 * **Return type:**
@@ -720,18 +725,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 02:31 UTC** from commit d9319c4 on branch main, for **farepy 0.1.11** (from pyproject.toml).
+This documentation was built on **2026-12-23 11:02 UTC** from commit 07f0efd on branch main, for **farepy 0.1.12** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.12) is ahead of the latest release on PyPI (0.1.11): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | d9319c417449cbd40e38887bf5259efe491ae2ae |
+| Commit              | 07f0efd471330b86513df03764483143fcedf41b |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.11                                   |
+| Tags at this commit | 0.1.12                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/farepy     |
 
@@ -740,9 +747,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/farepy                                                             |
-| Run          | 51228444605                                                                   |
+| Run          | 51315640756                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 435f842b82b45af37ce04f51613daa8e7e654dd8 (in the history of the built commit) |
+| Event commit | f06f888f0978d2ac13cfd3661083eb888022b78e (in the history of the built commit) |
 
 ## Tools
 
@@ -767,13 +774,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.11, the same as the documented version.
+Latest release: 0.1.11, older than the documented version (0.1.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/farepy && cd farepy
-git checkout d9319c417449cbd40e38887bf5259efe491ae2ae
+git checkout 07f0efd471330b86513df03764483143fcedf41b
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

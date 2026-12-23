@@ -78,7 +78,8 @@ result = search_flights(
 ### Batch search
 
 Search multiple routes and dates in one call. Combinations run sequentially to
-respect API rate limits; caching avoids re-querying repeated combinations.
+respect API rate limits; caching avoids re-querying repeated combinations, unless a
+source failed.
 
 ```python
 from farepy import batch_search
@@ -106,7 +107,7 @@ DUB-STN  2026-08-01
 
 ### Cache
 
-Results are cached locally for 24 hours by default (in `~/.local/share/farepy/cache/`).
+Results are cached locally for 24 hours by default (in `~/.local/share/farepy/cache/`). A result in which a source failed (see `sources_failed`) is returned to you but not cached, so the next search asks the sources again.
 
 ```python
 from farepy import list_cached_searches, get_cached_result, clear_cache

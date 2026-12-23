@@ -152,10 +152,10 @@ data-aria-dark="Switch to auto color mode">
 <td><p>Clear all cached results.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#farepy.cache.get_cached" title="farepy.cache.get_cached"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_cached</span></code></a>(request, sources, *[, cache_dir, ...])</p></td>
-<td><p>Return cached result dict if fresh, else None.</p></td>
+<td><p>Return cached result dict if fresh and complete, else None.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#farepy.cache.get_cached_result" title="farepy.cache.get_cached_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_cached_result</span></code></a>(cache_id, *[, cache_dir])</p></td>
-<td><p>Get a specific cached result by its ID (filename stem).</p></td>
+<td><p>Get a specific cached result by its ID (filename stem), whatever its age.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#farepy.cache.list_cached_searches" title="farepy.cache.list_cached_searches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_cached_searches</span></code></a>(*[, cache_dir])</p></td>
 <td><p>Return summaries of all cached results.</p></td>
@@ -191,8 +191,9 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py function">
 <dt class="sig sig-object py" id="farepy.cache.get_cached">
 <span class="sig-prename descclassname"><span class="pre">farepy.cache.</span></span><span class="sig-name descname"><span class="pre">get_cached</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ttl_hours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">24</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/farepy/cache.html#get_cached"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#farepy.cache.get_cached" title="Link to this definition">#</a></dt>
-<dd><p>Return cached result dict if fresh, else None.</p>
-<p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if an airport or a date of the request is not a plain name.</p>
+<dd><p>Return cached result dict if fresh and complete, else None.</p>
+<p>An entry in which a source failed is a miss, so that the sources are asked again.
+Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if an airport or a date of the request is not a plain name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
@@ -203,7 +204,8 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py function">
 <dt class="sig sig-object py" id="farepy.cache.get_cached_result">
 <span class="sig-prename descclassname"><span class="pre">farepy.cache.</span></span><span class="sig-name descname"><span class="pre">get_cached_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cache_id</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/farepy/cache.html#get_cached_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#farepy.cache.get_cached_result" title="Link to this definition">#</a></dt>
-<dd><p>Get a specific cached result by its ID (filename stem).</p>
+<dd><p>Get a specific cached result by its ID (filename stem), whatever its age.</p>
+<p>Check its <code class="docutils literal notranslate"><span class="pre">sources_failed</span></code>: earlier versions also stored partial results.</p>
 <p>A cache id is a plain name: letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>. Anything else
 raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <dl class="field-list simple">
@@ -277,7 +279,7 @@ raises <code class="docutils literal notranslate"><span class="pre">ValueError</
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=1e825a29"></script>
+      <script src="../_static/documentation_options.js?v=297ad043"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -26,7 +26,7 @@ Parse a batch file and run all searches.
 Run a cartesian product of legs x departure_dates x return_dates.
 
 Each combination is searched sequentially to respect API rate limits.
-Caching ensures repeated combinations are not re-queried.
+Caching ensures repeated combinations are not re-queried, unless a source failed.
 
 * **Parameters:**
   * **legs** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – List of IATA pairs, e.g. [“MRS-REK”, “CDG-KEF”]

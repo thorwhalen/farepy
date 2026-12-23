@@ -150,7 +150,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="22"><span class="w">    </span><span class="sd">"""Run a cartesian product of legs x departure_dates x return_dates.</span>
 </span><span data-line="23">
 </span><span data-line="24"><span class="sd">    Each combination is searched sequentially to respect API rate limits.</span>
-</span><span data-line="25"><span class="sd">    Caching ensures repeated combinations are not re-queried.</span>
+</span><span data-line="25"><span class="sd">    Caching ensures repeated combinations are not re-queried, unless a source failed.</span>
 </span><span data-line="26">
 </span><span data-line="27"><span class="sd">    Args:</span>
 </span><span data-line="28"><span class="sd">        legs: List of IATA pairs, e.g. ["MRS-REK", "CDG-KEF"]</span>
@@ -300,7 +300,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=1e825a29"></script>
+      <script src="../../_static/documentation_options.js?v=297ad043"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

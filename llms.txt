@@ -17,7 +17,7 @@
 - [farepy.sources.ryanair_source](_autosummary/farepy.sources.ryanair_source.html.md): Ryanair source via the ryanair-py library.
 - [farepy.util](_autosummary/farepy.util.html.md): Internal utilities for farepy.
 - [For AI agents](ai-agents.html.md): farepy ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 02:31 UTC from commit d9319c4 on branch main, for farepy ...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 11:02 UTC from commit 07f0efd on branch main, for farepy ...
 
 ## Optional
 
