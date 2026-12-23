@@ -123,6 +123,14 @@ def test_get_misses_for_another_request_or_source_set(tmp_path):
     assert cache.get_cached(_request(), ["ryanair"], cache_dir=str(tmp_path)) is None
 
 
+def test_an_entry_with_a_failed_source_is_a_miss(tmp_path):
+    """Older versions stored these; they must not be served until they expire."""
+    partial = _result()
+    partial.sources_failed = {"ryanair": "rate limited"}
+    cache.put_cache(partial, SOURCES, cache_dir=str(tmp_path))
+    assert cache.get_cached(_request(), SOURCES, cache_dir=str(tmp_path)) is None
+
+
 def test_expired_entry_is_a_miss(tmp_path):
     old = _iso_z(datetime.now(timezone.utc) - timedelta(hours=25))
     cache.put_cache(_result(searched_at=old), SOURCES, cache_dir=str(tmp_path))

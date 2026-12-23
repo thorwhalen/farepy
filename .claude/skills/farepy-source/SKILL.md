@@ -313,7 +313,7 @@ When `search_flights()` runs:
 4. If `search()` raises, the exception message goes into `sources_failed`
 5. If `search()` returns offers, they're merged with other sources and sorted
    by price
-6. Results are cached (with `raw` stripped), then time-filtered
+6. Results are cached (with `raw` stripped) if no source failed, then time-filtered
 
 Your source runs in parallel with other sources. Keep it stateless — a new
 instance is created for each search call.

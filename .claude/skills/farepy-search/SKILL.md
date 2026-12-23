@@ -187,7 +187,10 @@ with `#` are comments.
 
 Results are cached locally for 24 hours by default in
 `~/.local/share/farepy/cache/`. Cache keys ignore time filters, so the same
-route/date combo with different time filters reuses the same cached data.
+route/date combo with different time filters reuses the same cached data. A
+result with anything in `sources_failed` is not cached: searching again asks
+every source again. To stop paying for a source that keeps failing, leave it out
+of `sources`.
 
 ```python
 # Disable caching for a single search
@@ -264,3 +267,5 @@ print(f"Removed {info['cleared']} cached files")
   down.
 - **Rate limits matter.** Google Flights may block after many rapid requests.
   Ryanair's safe rate is ~1 request per minute. The cache helps — use it.
+  A search in which any source failed is not cached, so repeating it asks all of
+  its sources again.
