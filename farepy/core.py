@@ -1,10 +1,10 @@
 """Search orchestration -- the main entry point for flight searches."""
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from farepy.base import FlightOffer, SearchRequest, SearchResult
-from farepy.cache import get_cached, put_cache
+from farepy.cache import get_cached, is_mergeable, put_cache
 from farepy.sources import ALL_SOURCES, make_source
 from farepy.util import extract_time, now_iso, parse_leg, time_in_range
 
@@ -52,7 +52,8 @@ def search_flights(
         inbound_arrival_after: HH:MM filter
         inbound_arrival_before: HH:MM filter
         use_cache: Whether to use cached results. A result with failed sources is
-            returned but never cached, so the next call asks the sources again.
+            returned but never cached; the sources that answered are, one by one, so
+            the next call asks only the others.
         cache_dir: Override default cache directory
         cache_ttl_hours: Cache time-to-live in hours
 
@@ -115,8 +116,18 @@ def search_flights(
             cached["offers"] = _apply_time_filters(cached.get("offers", []), request)
             return cached
 
-    # Query sources in parallel
-    all_offers: list[FlightOffer] = []
+    # What each source answered before, alone or in a search in which another one failed
+    kept: dict[str, dict] = {}
+    if use_cache:
+        where = dict(cache_dir=cache_dir, ttl_hours=cache_ttl_hours)
+        stored = {
+            name: get_cached(request, [name], **where) for name in sources_to_query
+        }
+        kept = {name: answer for name, answer in stored.items() if is_mergeable(answer)}
+    to_ask = [name for name in sources_to_query if name not in kept]
+
+    # Query the others in parallel
+    answered: dict[str, list[FlightOffer]] = {}
     sources_failed: dict[str, str] = {}
 
     def _query_source(name: str) -> tuple[str, list[FlightOffer] | str]:
@@ -126,32 +137,45 @@ def search_flights(
         except Exception as e:
             return name, str(e)
 
-    with ThreadPoolExecutor(max_workers=len(sources_to_query)) as executor:
-        futures = {
-            executor.submit(_query_source, name): name for name in sources_to_query
-        }
+    with ThreadPoolExecutor(max_workers=len(to_ask) or 1) as executor:
+        futures = {executor.submit(_query_source, name): name for name in to_ask}
         for future in as_completed(futures):
             name, result = future.result()
             if isinstance(result, str):
                 sources_failed[name] = result
             else:
-                all_offers.extend(result)
+                answered[name] = result
 
-    # Sort by price
-    all_offers.sort(key=lambda o: o.price)
+    all_offers = [asdict(offer) for offers in answered.values() for offer in offers]
+    all_offers += [{"raw": None, **o} for a in kept.values() for o in a["offers"]]
+    all_offers.sort(key=lambda offer: offer["price"])
 
+    now = now_iso()
     result = SearchResult(
         request=request,
         offers=all_offers,
         sources_queried=sources_to_query,
         sources_failed=sources_failed,
-        searched_at=now_iso(),
+        # As old as its oldest part, so that no answer outlives its time to live
+        searched_at=min([now, *(answer["searched_at"] for answer in kept.values())]),
+        cached=not to_ask,
     )
 
-    # Cache the unfiltered results, unless a source failed: a stored partial answer
-    # would stand in for the full one until it expires
+    # Cache the unfiltered result when it is whole: a stored partial one would stand in
+    # for the full one until it expires. When it is not, or when it is as old as an answer
+    # kept from before, store the new answers one by one too, each with its own age
     if use_cache and not sources_failed:
         put_cache(result, sources_to_query, cache_dir=cache_dir)
+    if use_cache and (sources_failed or kept):
+        for name, offers in answered.items():
+            alone = replace(
+                result,
+                offers=offers,
+                sources_queried=[name],
+                sources_failed={},
+                searched_at=now,
+            )
+            put_cache(alone, [name], cache_dir=cache_dir)
 
     # Apply time filters to the result
     result_dict = asdict(result)

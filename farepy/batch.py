@@ -22,7 +22,8 @@ def batch_search(
     """Run a cartesian product of legs x departure_dates x return_dates.
 
     Each combination is searched sequentially to respect API rate limits.
-    Caching ensures repeated combinations are not re-queried, unless a source failed.
+    Caching ensures repeated combinations are not re-queried; where a source failed,
+    only that one is.
 
     Args:
         legs: List of IATA pairs, e.g. ["MRS-REK", "CDG-KEF"]
