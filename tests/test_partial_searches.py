@@ -74,6 +74,7 @@ def test_only_the_sources_that_failed_are_asked_again(sources, tmp_path):
         assert again["sources_failed"] == {"c": "no flights parsed"}
         assert again["sources_queried"] == ["a", "b", "c"]
         assert again["cached"] is False
+        assert all(o["raw"] is None for o in again["offers"])  # there, but not kept
 
     sources.answers["c"] = [20.0]
     complete = sources.search("a", "b", "c", **where)
@@ -103,6 +104,45 @@ def test_a_kept_answer_keeps_its_age(sources, tmp_path):
     _age_all(tmp_path, hours=25)
     sources.search("a", "b", **where)
     assert sources.asked == {"a": 1, "b": 1}  # both are past the 24 hours
+
+
+def test_a_late_answer_keeps_its_own_age(sources, tmp_path):
+    """The whole result expires with its oldest part; the newer part does not."""
+    where = dict(cache_dir=str(tmp_path))
+    sources.answers.update(a=[30.0], b=RuntimeError("down"))
+    sources.search("a", "b", **where)
+    _age_all(tmp_path, hours=23)
+    sources.answers["b"] = [10.0]
+    sources.search("a", "b", **where)
+    sources.answers["b"] = RuntimeError("429")
+    result = sources.search("a", "b", cache_ttl_hours=22, **where)
+    assert sources.asked == {"a": 1}
+    assert _prices(result) == [("b", 10.0), ("a", 30.0)]
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        "[]",
+        "null",
+        "{not json",
+        '{"offers": []}',
+        '{"offers": [], "searched_at": ""}',
+        '{"offers": [], "searched_at": "0-garbage"}',
+        '{"offers": [], "searched_at": 5}',
+        '{"offers": null, "searched_at": "2999-01-01T00:00:00Z"}',
+        '{"offers": [{"price": null}], "searched_at": "2999-01-01T00:00:00Z"}',
+        b"\xff\xfe",
+    ],
+)
+def test_a_kept_answer_that_cannot_be_read_is_asked_again(sources, tmp_path, stored):
+    where = dict(cache_dir=str(tmp_path))
+    sources.answers.update(a=[30.0], b=RuntimeError("down"))
+    sources.search("a", "b", **where)
+    (path,) = tmp_path.glob("*.json")
+    path.write_bytes(stored if isinstance(stored, bytes) else stored.encode())
+    assert _prices(sources.search("a", "b", **where)) == [("a", 30.0)]
+    assert sources.asked == {"a": 1, "b": 1}
 
 
 def test_answers_kept_one_by_one_make_a_whole_search(sources, tmp_path):

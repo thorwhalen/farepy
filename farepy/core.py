@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, replace
 
 from farepy.base import FlightOffer, SearchRequest, SearchResult
-from farepy.cache import get_cached, put_cache
+from farepy.cache import get_cached, is_mergeable, put_cache
 from farepy.sources import ALL_SOURCES, make_source
 from farepy.util import extract_time, now_iso, parse_leg, time_in_range
 
@@ -123,7 +123,7 @@ def search_flights(
         stored = {
             name: get_cached(request, [name], **where) for name in sources_to_query
         }
-        kept = {name: answer for name, answer in stored.items() if answer is not None}
+        kept = {name: answer for name, answer in stored.items() if is_mergeable(answer)}
     to_ask = [name for name in sources_to_query if name not in kept]
 
     # Query the others in parallel
@@ -147,7 +147,7 @@ def search_flights(
                 answered[name] = result
 
     all_offers = [asdict(offer) for offers in answered.values() for offer in offers]
-    all_offers += [o for answer in kept.values() for o in answer.get("offers", [])]
+    all_offers += [{"raw": None, **o} for a in kept.values() for o in a["offers"]]
     all_offers.sort(key=lambda offer: offer["price"])
 
     now = now_iso()
@@ -157,15 +157,16 @@ def search_flights(
         sources_queried=sources_to_query,
         sources_failed=sources_failed,
         # As old as its oldest part, so that no answer outlives its time to live
-        searched_at=min([now, *(a.get("searched_at") or now for a in kept.values())]),
+        searched_at=min([now, *(answer["searched_at"] for answer in kept.values())]),
         cached=not to_ask,
     )
 
-    # Cache the unfiltered results. When a source failed, store the others' answers one
-    # by one: a stored partial result would stand in for the full one until it expires
+    # Cache the unfiltered result when it is whole: a stored partial one would stand in
+    # for the full one until it expires. When it is not, or when it is as old as an answer
+    # kept from before, store the new answers one by one too, each with its own age
     if use_cache and not sources_failed:
         put_cache(result, sources_to_query, cache_dir=cache_dir)
-    elif use_cache:
+    if use_cache and (sources_failed or kept):
         for name, offers in answered.items():
             alone = replace(
                 result,

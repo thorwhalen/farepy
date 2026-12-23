@@ -94,7 +94,10 @@ def get_cached(
 
     try:
         data = json.loads(path.read_text())
-    except (json.JSONDecodeError, OSError):
+    except (ValueError, OSError):  # not JSON, or not text at all
+        return None
+
+    if not isinstance(data, dict):
         return None
 
     if data.get("sources_failed"):  # stored by a version that kept partial results
@@ -107,11 +110,27 @@ def get_cached(
             ts = datetime.fromisoformat(searched_at.replace("Z", "+00:00"))
             if datetime.now(ts.tzinfo) - ts > timedelta(hours=ttl_hours):
                 return None  # Expired
-        except (ValueError, TypeError):
+        except (AttributeError, TypeError, ValueError):
             pass
 
     data["cached"] = True
     return data
+
+
+def is_mergeable(answer: dict | None) -> bool:
+    """Whether a cached answer can be a part of a new result: dated, with priced offers.
+
+    >>> dated = {"searched_at": "2026-04-18T10:00:00Z"}
+    >>> is_mergeable({**dated, "offers": [{"price": 99.0}]})
+    True
+    >>> is_mergeable({**dated, "offers": None}) or is_mergeable({"offers": []})
+    False
+    """
+    try:
+        datetime.fromisoformat(answer["searched_at"].replace("Z", "+00:00"))
+        return all(offer["price"] >= 0 for offer in answer["offers"])
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
 
 
 def put_cache(
