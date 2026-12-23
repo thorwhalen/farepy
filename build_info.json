@@ -1,41 +1,41 @@
 {
   "schema_version": 1,
-  "built_at": "2026-10-14T05:03:45Z",
+  "built_at": "2026-12-23T02:31:22Z",
   "package": {
     "name": "farepy",
-    "version": "0.1.10",
+    "version": "0.1.11",
     "display_name": "farepy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "dc3185aea27a1e974c0939905cf758aa8fe5ff61",
-    "short_commit": "dc3185a",
+    "commit": "d9319c417449cbd40e38887bf5259efe491ae2ae",
+    "short_commit": "d9319c4",
     "branch": "main",
     "tags": [
-      "0.1.10"
+      "0.1.11"
     ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/farepy",
-    "commit_url": "https://github.com/thorwhalen/farepy/commit/dc3185aea27a1e974c0939905cf758aa8fe5ff61",
+    "commit_url": "https://github.com/thorwhalen/farepy/commit/d9319c417449cbd40e38887bf5259efe491ae2ae",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/farepy",
-    "sha": "04d8d20e9b3232722bc622a009e679e14dbaf520",
+    "sha": "435f842b82b45af37ce04f51613daa8e7e654dd8",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "38514482544",
-    "run_url": "https://github.com/thorwhalen/farepy/actions/runs/38514482544",
+    "run_id": "51228444605",
+    "run_url": "https://github.com/thorwhalen/farepy/actions/runs/51228444605",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.17",
-    "sphinx": "9.1.0",
+    "epythet": "0.2.26",
+    "sphinx": "9.1.1",
     "docutils": "0.22.4",
-    "python": "3.12.15"
+    "python": "3.12.16"
   },
   "config": {
     "theme": "auto",
@@ -62,16 +62,14 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.9",
-    "relation": "ahead",
+    "latest": "0.1.11",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/farepy && cd farepy\ngit checkout dc3185aea27a1e974c0939905cf758aa8fe5ff61\npip install \"epythet==0.2.17\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/farepy && cd farepy\ngit checkout d9319c417449cbd40e38887bf5259efe491ae2ae\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.1.10) is ahead of the latest release on PyPI (0.1.9): these docs describe unreleased code."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

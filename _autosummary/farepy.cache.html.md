@@ -19,35 +19,40 @@ Generate a deterministic cache key from search parameters.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### farepy.cache.clear_cache(, cache_dir=None)
+### farepy.cache.clear_cache(`*`, cache_dir=None)
 
 Clear all cached results. Returns count of files removed.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### farepy.cache.get_cached(request, sources, , cache_dir=None, ttl_hours=24)
+### farepy.cache.get_cached(request, sources, `*`, cache_dir=None, ttl_hours=24)
 
 Return cached result dict if fresh, else None.
+
+Raises `ValueError` if an airport or a date of the request is not a plain name.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### farepy.cache.get_cached_result(cache_id, , cache_dir=None)
+### farepy.cache.get_cached_result(cache_id, `*`, cache_dir=None)
 
 Get a specific cached result by its ID (filename stem).
+
+A cache id is a plain name: letters, digits, `_` and `-`. Anything else
+raises `ValueError`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### farepy.cache.list_cached_searches(, cache_dir=None)
+### farepy.cache.list_cached_searches(`*`, cache_dir=None)
 
 Return summaries of all cached results.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### farepy.cache.put_cache(result, sources, , cache_dir=None)
+### farepy.cache.put_cache(result, sources, `*`, cache_dir=None)
 
 Cache a SearchResult. Returns the cache filename.
 

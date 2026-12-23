@@ -9,7 +9,7 @@ Batch flight search – cartesian combinations and file parsing.
 | [`batch_search`](#farepy.batch.batch_search)(legs, departure_dates, \*[, ...])      | Run a cartesian product of legs x departure_dates x return_dates. |
 | [`parse_batch_file`](#farepy.batch.parse_batch_file)(file_content)                      | Parse a batch file into search parameter dicts.                   |
 
-### farepy.batch.batch_from_file(file_content, , sources=None, currency='EUR', adults=1, non_stop=None, max_results=50, use_cache=True, cache_dir=None, cache_ttl_hours=24)
+### farepy.batch.batch_from_file(file_content, `*`, sources=None, currency='EUR', adults=1, non_stop=None, max_results=50, use_cache=True, cache_dir=None, cache_ttl_hours=24)
 
 Parse a batch file and run all searches.
 
@@ -21,7 +21,7 @@ Parse a batch file and run all searches.
 * **Returns:**
   List of SearchResult dicts.
 
-### farepy.batch.batch_search(legs, departure_dates, , return_dates=None, sources=None, currency='EUR', adults=1, non_stop=None, max_results=50, use_cache=True, cache_dir=None, cache_ttl_hours=24)
+### farepy.batch.batch_search(legs, departure_dates, `*`, return_dates=None, sources=None, currency='EUR', adults=1, non_stop=None, max_results=50, use_cache=True, cache_dir=None, cache_ttl_hours=24)
 
 Run a cartesian product of legs x departure_dates x return_dates.
 

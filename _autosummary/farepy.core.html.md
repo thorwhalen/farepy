@@ -7,7 +7,7 @@ Search orchestration – the main entry point for flight searches.
 | [`search_flights`](#farepy.core.search_flights)(leg, departure_date, \*[, ...])   | Search for flights across selected sources.   |
 |---------------------------------------------------------------------------------------------------|-----------------------------------------------|
 
-### farepy.core.search_flights(leg, departure_date, , return_date=None, sources=None, currency='EUR', adults=1, non_stop=None, max_results=50, outbound_departure_after=None, outbound_departure_before=None, outbound_arrival_after=None, outbound_arrival_before=None, inbound_departure_after=None, inbound_departure_before=None, inbound_arrival_after=None, inbound_arrival_before=None, use_cache=True, cache_dir=None, cache_ttl_hours=24)
+### farepy.core.search_flights(leg, departure_date, `*`, return_date=None, sources=None, currency='EUR', adults=1, non_stop=None, max_results=50, outbound_departure_after=None, outbound_departure_before=None, outbound_arrival_after=None, outbound_arrival_before=None, inbound_departure_after=None, inbound_departure_before=None, inbound_arrival_after=None, inbound_arrival_before=None, use_cache=True, cache_dir=None, cache_ttl_hours=24)
 
 Search for flights across selected sources.
 

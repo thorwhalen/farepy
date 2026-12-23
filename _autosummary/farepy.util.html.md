@@ -13,7 +13,7 @@ Internal utilities for farepy.
 | [`reformat_date`](#farepy.util.reformat_date)(date_str, \*[, to_kiwi])          | Convert between date formats.                                 |
 | [`time_in_range`](#farepy.util.time_in_range)(time_str, \*[, after, before])    | Check if a HH:MM time falls within the given range.           |
 
-### farepy.util.check_api_key(env_var, , service_name, signup_url, explicit_value=None)
+### farepy.util.check_api_key(env_var, `*`, service_name, signup_url, explicit_value=None)
 
 Check for an API key, returning (value, message).
 
@@ -26,13 +26,13 @@ Checks explicit_value first, then the environment variable.
 
 Extract HH:MM from an ISO 8601 datetime string.
 
-* **Return type:**
-  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
-
 ```pycon
 >>> extract_time('2026-04-18T06:30:00')
 '06:30'
 ```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### farepy.util.now_iso()
 
@@ -43,9 +43,6 @@ a numeric offset. Callers stamp it onto `SearchResult.searched_at` and
 the cache parses it back, so the shape must not drift – and the clock call
 behind it must not be a deprecated one.
 
-* **Return type:**
-  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
-
 ```pycon
 >>> import re, warnings
 >>> with warnings.catch_warnings():
@@ -55,12 +52,12 @@ behind it must not be a deprecated one.
 True
 ```
 
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### farepy.util.parse_iso_duration(duration)
 
 Parse ISO 8601 duration string to minutes.
-
-* **Return type:**
-  [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ```pycon
 >>> parse_iso_duration('PT2H30M')
@@ -71,24 +68,24 @@ Parse ISO 8601 duration string to minutes.
 60
 ```
 
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 ### farepy.util.parse_leg(leg)
 
 Parse a leg string like ‘MRS-REK’ into (origin, destination).
-
-* **Return type:**
-  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ```pycon
 >>> parse_leg('MRS-REK')
 ('MRS', 'REK')
 ```
 
-### farepy.util.reformat_date(date_str, , to_kiwi=False)
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### farepy.util.reformat_date(date_str, `*`, to_kiwi=False)
 
 Convert between date formats.
-
-* **Return type:**
-  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ```pycon
 >>> reformat_date('2026-04-18', to_kiwi=True)
@@ -97,7 +94,10 @@ Convert between date formats.
 '2026-04-18'
 ```
 
-### farepy.util.time_in_range(time_str, , after=None, before=None)
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### farepy.util.time_in_range(time_str, `*`, after=None, before=None)
 
 Check if a HH:MM time falls within the given range.
 
@@ -105,9 +105,6 @@ An unknown time (`""`, as a source that does not report arrivals emits)
 cannot be judged, so it is kept rather than filtered out: comparing `""`
 with `"08:00"` used to drop every Ryanair offer under any arrival filter
 (thorwhalen/farepy#6).
-
-* **Return type:**
-  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ```pycon
 >>> time_in_range('14:30', after='08:00', before='18:00')
@@ -117,3 +114,6 @@ False
 >>> time_in_range('', after='08:00', before='18:00')
 True
 ```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)

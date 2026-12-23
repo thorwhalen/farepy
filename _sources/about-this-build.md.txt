@@ -5,21 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-10-14 05:03 UTC** from commit <a href="https://github.com/thorwhalen/farepy/commit/dc3185aea27a1e974c0939905cf758aa8fe5ff61"><code>dc3185a</code></a> on branch <code>main</code>, for **farepy 0.1.10** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 02:31 UTC** from commit <a href="https://github.com/thorwhalen/farepy/commit/d9319c417449cbd40e38887bf5259efe491ae2ae"><code>d9319c4</code></a> on branch <code>main</code>, for **farepy 0.1.11** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.10) is ahead of the latest release on PyPI (0.1.9): these docs describe unreleased code.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/farepy/commit/dc3185aea27a1e974c0939905cf758aa8fe5ff61"><code>dc3185aea27a1e974c0939905cf758aa8fe5ff61</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/farepy/commit/d9319c417449cbd40e38887bf5259efe491ae2ae"><code>d9319c417449cbd40e38887bf5259efe491ae2ae</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | <code>0.1.10</code> |
+| Tags at this commit | <code>0.1.11</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/farepy</code> |
 
@@ -28,18 +26,18 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/farepy</code> |
-| Run | <a href="https://github.com/thorwhalen/farepy/actions/runs/38514482544">38514482544</a> |
+| Run | <a href="https://github.com/thorwhalen/farepy/actions/runs/51228444605">51228444605</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>04d8d20e9b3232722bc622a009e679e14dbaf520</code> (in the history of the built commit) |
+| Event commit | <code>435f842b82b45af37ce04f51613daa8e7e654dd8</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.17 |
-| Sphinx | 9.1.0 |
+| epythet | 0.2.26 |
+| Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
-| Python | 3.12.15 |
+| Python | 3.12.16 |
 
 ## Configuration as resolved
 
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/farepy/0.1.9/">0.1.9</a>, older than the documented version (0.1.10).
+Latest release: <a href="https://pypi.org/project/farepy/0.1.11/">0.1.11</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/farepy && cd farepy
-git checkout dc3185aea27a1e974c0939905cf758aa8fe5ff61
-pip install "epythet==0.2.17"
+git checkout d9319c417449cbd40e38887bf5259efe491ae2ae
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -2,11 +2,10 @@
 
 > Multi-source flight search with normalized results, caching, and batch support
 
-
 ## Pages
 
 - [farepy](index.html.md): Multi-source flight search with normalized results, caching, and batch support.
-- [API reference](api.html.md): | &#96;farepy&#96;   | farepy -- Multi-source flight search with normalized results, caching, and batch supp...
+- [API reference](api.html.md): | farepy | farepy -- Multi-source flight search with normalized results, caching, and batch support....
 - [farepy](_autosummary/farepy.html.md): farepy – Multi-source flight search with normalized results, caching, and batch support.
 - [farepy.base](_autosummary/farepy.base.html.md): Normalized data model for multi-source flight search.
 - [farepy.batch](_autosummary/farepy.batch.html.md): Batch flight search – cartesian combinations and file parsing.
@@ -17,8 +16,8 @@
 - [farepy.sources.kayak_source](_autosummary/farepy.sources.kayak_source.html.md): Kayak flight search adapter using playwright browser automation.
 - [farepy.sources.ryanair_source](_autosummary/farepy.sources.ryanair_source.html.md): Ryanair source via the ryanair-py library.
 - [farepy.util](_autosummary/farepy.util.html.md): Internal utilities for farepy.
-- [For AI agents](ai-agents.html.md): &#96;farepy&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-10-14 05:03 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [For AI agents](ai-agents.html.md): farepy ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 02:31 UTC from commit d9319c4 on branch main, for farepy ...
 
 ## Optional
 

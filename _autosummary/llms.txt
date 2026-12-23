@@ -2,7 +2,6 @@
 
 > Multi-source flight search with normalized results, caching, and batch support
 
-
 ## Pages in this subsection
 
 - [farepy](farepy.html.md): farepy – Multi-source flight search with normalized results, caching, and batch support.
