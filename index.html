@@ -238,7 +238,7 @@ source failed.</p>
 </section>
 <section id="cache">
 <h3>Cache<a class="headerlink" href="#cache" title="Link to this heading">#</a></h3>
-<p>Results are cached locally for 24 hours by default (in <code class="docutils literal notranslate"><span class="pre">~/.local/share/farepy/cache/</span></code>). A result in which a source failed (see <code class="docutils literal notranslate"><span class="pre">sources_failed</span></code>) is returned to you but not cached, so the next search asks the sources again.</p>
+<p>Results are cached locally for 24 hours by default (in <code class="docutils literal notranslate"><span class="pre">~/.local/share/farepy/cache/</span></code>). A result in which a source failed (see <code class="docutils literal notranslate"><span class="pre">sources_failed</span></code>) is returned to you but not cached; the sources that did answer are cached one by one, so the next search asks only the ones that failed.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">farepy</span><span class="w"> </span><span class="kn">import</span> <span class="n">list_cached_searches</span><span class="p">,</span> <span class="n">get_cached_result</span><span class="p">,</span> <span class="n">clear_cache</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="c1"># See what's cached</span>
@@ -343,7 +343,7 @@ to JSON directly.</p>
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:31 UTC from <a href="https://github.com/thorwhalen/farepy/commit/c76c757eff75f0caa53822618e509568edc33f12">c76c757</a> (main) · farepy 0.1.13 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:36 UTC from <a href="https://github.com/thorwhalen/farepy/commit/ce51beaa8f82f15f8377ccf60d95d100a3a3e225">ce51bea</a> (main) · farepy 0.1.14 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -378,7 +378,7 @@ to JSON directly.</p>
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=8d02545a"></script>
+      <script src="_static/documentation_options.js?v=468bc497"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

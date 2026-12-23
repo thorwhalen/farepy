@@ -12,6 +12,7 @@ farepy.cache
       clear_cache
       get_cached
       get_cached_result
+      is_mergeable
       list_cached_searches
       put_cache
    

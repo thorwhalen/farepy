@@ -98,6 +98,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#farepy.cache.clear_cache"><code class="docutils literal notranslate"><span class="pre">clear_cache()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.cache.get_cached"><code class="docutils literal notranslate"><span class="pre">get_cached()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.cache.get_cached_result"><code class="docutils literal notranslate"><span class="pre">get_cached_result()</span></code></a></li>
+<li><a class="reference internal" href="#farepy.cache.is_mergeable"><code class="docutils literal notranslate"><span class="pre">is_mergeable()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.cache.list_cached_searches"><code class="docutils literal notranslate"><span class="pre">list_cached_searches()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.cache.put_cache"><code class="docutils literal notranslate"><span class="pre">put_cache()</span></code></a></li>
 </ul>
@@ -157,10 +158,13 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-even"><td><p><a class="reference internal" href="#farepy.cache.get_cached_result" title="farepy.cache.get_cached_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_cached_result</span></code></a>(cache_id, *[, cache_dir])</p></td>
 <td><p>Get a specific cached result by its ID (filename stem), whatever its age.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.cache.list_cached_searches" title="farepy.cache.list_cached_searches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_cached_searches</span></code></a>(*[, cache_dir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.cache.is_mergeable" title="farepy.cache.is_mergeable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_mergeable</span></code></a>(answer)</p></td>
+<td><p>Whether a cached answer can be a part of a new result: dated, with priced offers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#farepy.cache.list_cached_searches" title="farepy.cache.list_cached_searches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_cached_searches</span></code></a>(*[, cache_dir])</p></td>
 <td><p>Return summaries of all cached results.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#farepy.cache.put_cache" title="farepy.cache.put_cache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">put_cache</span></code></a>(result, sources, *[, cache_dir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.cache.put_cache" title="farepy.cache.put_cache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">put_cache</span></code></a>(result, sources, *[, cache_dir])</p></td>
 <td><p>Cache a SearchResult.</p></td>
 </tr>
 </tbody>
@@ -211,6 +215,24 @@ raises <code class="docutils literal notranslate"><span class="pre">ValueError</
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="farepy.cache.is_mergeable">
+<span class="sig-prename descclassname"><span class="pre">farepy.cache.</span></span><span class="sig-name descname"><span class="pre">is_mergeable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">answer</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/farepy/cache.html#is_mergeable"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#farepy.cache.is_mergeable" title="Link to this definition">#</a></dt>
+<dd><p>Whether a cached answer can be a part of a new result: dated, with priced offers.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">dated</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"searched_at"</span><span class="p">:</span> <span class="s2">"2026-04-18T10:00:00Z"</span><span class="p">}</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">is_mergeable</span><span class="p">({</span><span class="o">**</span><span class="n">dated</span><span class="p">,</span> <span class="s2">"offers"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"price"</span><span class="p">:</span> <span class="mf">99.0</span><span class="p">}]})</span>
+</span><span data-line="3"><span class="go">True</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">is_mergeable</span><span class="p">({</span><span class="o">**</span><span class="n">dated</span><span class="p">,</span> <span class="s2">"offers"</span><span class="p">:</span> <span class="kc">None</span><span class="p">})</span> <span class="ow">or</span> <span class="n">is_mergeable</span><span class="p">({</span><span class="s2">"offers"</span><span class="p">:</span> <span class="p">[]})</span>
+</span><span data-line="5"><span class="go">False</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -279,7 +301,7 @@ raises <code class="docutils literal notranslate"><span class="pre">ValueError</
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=8d02545a"></script>
+      <script src="../_static/documentation_options.js?v=468bc497"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

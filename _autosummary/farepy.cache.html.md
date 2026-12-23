@@ -4,13 +4,14 @@ JSON file-based caching for flight search results.
 
 ### Functions
 
-| [`cache_key`](#farepy.cache.cache_key)(request, sources)                        | Generate a deterministic cache key from search parameters.                |
-|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| [`clear_cache`](#farepy.cache.clear_cache)(\*[, cache_dir])                       | Clear all cached results.                                                 |
-| [`get_cached`](#farepy.cache.get_cached)(request, sources, \*[, cache_dir, ...]) | Return cached result dict if fresh and complete, else None.               |
-| [`get_cached_result`](#farepy.cache.get_cached_result)(cache_id, \*[, cache_dir])       | Get a specific cached result by its ID (filename stem), whatever its age. |
-| [`list_cached_searches`](#farepy.cache.list_cached_searches)(\*[, cache_dir])              | Return summaries of all cached results.                                   |
-| [`put_cache`](#farepy.cache.put_cache)(result, sources, \*[, cache_dir])        | Cache a SearchResult.                                                     |
+| [`cache_key`](#farepy.cache.cache_key)(request, sources)                        | Generate a deterministic cache key from search parameters.                        |
+|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`clear_cache`](#farepy.cache.clear_cache)(\*[, cache_dir])                       | Clear all cached results.                                                         |
+| [`get_cached`](#farepy.cache.get_cached)(request, sources, \*[, cache_dir, ...]) | Return cached result dict if fresh and complete, else None.                       |
+| [`get_cached_result`](#farepy.cache.get_cached_result)(cache_id, \*[, cache_dir])       | Get a specific cached result by its ID (filename stem), whatever its age.         |
+| [`is_mergeable`](#farepy.cache.is_mergeable)(answer)                               | Whether a cached answer can be a part of a new result: dated, with priced offers. |
+| [`list_cached_searches`](#farepy.cache.list_cached_searches)(\*[, cache_dir])              | Return summaries of all cached results.                                           |
+| [`put_cache`](#farepy.cache.put_cache)(result, sources, \*[, cache_dir])        | Cache a SearchResult.                                                             |
 
 ### farepy.cache.cache_key(request, sources)
 
@@ -47,6 +48,21 @@ raises `ValueError`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### farepy.cache.is_mergeable(answer)
+
+Whether a cached answer can be a part of a new result: dated, with priced offers.
+
+```pycon
+>>> dated = {"searched_at": "2026-04-18T10:00:00Z"}
+>>> is_mergeable({**dated, "offers": [{"price": 99.0}]})
+True
+>>> is_mergeable({**dated, "offers": None}) or is_mergeable({"offers": []})
+False
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### farepy.cache.list_cached_searches(`*`, cache_dir=None)
 

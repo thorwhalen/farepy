@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:31:34Z",
+  "built_at": "2026-12-23T15:36:30Z",
   "package": {
     "name": "farepy",
-    "version": "0.1.13",
+    "version": "0.1.14",
     "display_name": "farepy",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "c76c757eff75f0caa53822618e509568edc33f12",
-    "short_commit": "c76c757",
+    "commit": "ce51beaa8f82f15f8377ccf60d95d100a3a3e225",
+    "short_commit": "ce51bea",
     "branch": "main",
     "tags": [
-      "0.1.13"
+      "0.1.14"
     ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/farepy",
-    "commit_url": "https://github.com/thorwhalen/farepy/commit/c76c757eff75f0caa53822618e509568edc33f12",
+    "commit_url": "https://github.com/thorwhalen/farepy/commit/ce51beaa8f82f15f8377ccf60d95d100a3a3e225",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/farepy",
-    "sha": "a39b01b02e731a99b6c207c292422d4fea923e27",
+    "sha": "cd0e26d96b010ffe14cad57a8eb5588ac2534609",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51369178420",
-    "run_url": "https://github.com/thorwhalen/farepy/actions/runs/51369178420",
+    "run_id": "51370362829",
+    "run_url": "https://github.com/thorwhalen/farepy/actions/runs/51370362829",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -58,15 +58,15 @@
   },
   "site": {
     "modules_documented": 10,
-    "objects_documented": 30
+    "objects_documented": 31
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.13",
+    "latest": "0.1.14",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/farepy && cd farepy\ngit checkout c76c757eff75f0caa53822618e509568edc33f12\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/farepy && cd farepy\ngit checkout ce51beaa8f82f15f8377ccf60d95d100a3a3e225\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
