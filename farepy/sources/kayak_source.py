@@ -120,31 +120,31 @@ def _scrape_results(
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=timeout_seconds * 1000)
 
-        # Wait for results to load — Kayak uses various selectors across versions. All
-        # at once: one after the other, a page with none of them takes a timeout each
-        card_selectors = [
+        # Wait for results to load — Kayak uses various selectors across versions
+        # Try multiple possible selectors
+        result_selectors = [
             '[class*="resultInner"]',
             '[class*="nrc6-inner"]',
+            '[class*="Flights-Results"]',
             ".resultWrapper",
             "[data-resultid]",
         ]
-        # The list around the cards is there before them, so it is only looked at after
-        # the wait: a list that is still empty then is a search with no results
-        list_selector = '[class*="Flights-Results"]'
-        try:
-            page.wait_for_selector(
-                ", ".join(card_selectors), timeout=timeout_seconds * 1000
-            )
-            loaded = True
-        except Exception as e:
-            logger.debug("Kayak: no result card appeared: %r", e)
-            loaded = page.query_selector(list_selector) is not None
+
+        loaded = False
+        for selector in result_selectors:
+            try:
+                page.wait_for_selector(selector, timeout=timeout_seconds * 1000)
+                loaded = True
+                break
+            except Exception as e:
+                logger.debug("Kayak: results selector %r not found: %r", selector, e)
+                continue
 
         if not loaded:
             logger.warning(
                 "Kayak: none of the results selectors %s appeared within %ss; "
                 "falling back to a fixed wait (the page markup may have changed)",
-                [*card_selectors, list_selector],
+                result_selectors,
                 timeout_seconds,
             )
             # Last resort: wait a fixed time for dynamic content
