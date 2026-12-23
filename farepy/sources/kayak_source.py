@@ -13,8 +13,14 @@ MISSING_BROWSER = "Executable doesn't exist"
 #: What a results page says when the route has no flights. A page with no results that
 #: does not say so is a page this scraper cannot read, or one that blocks the browser.
 NO_FLIGHTS_TEXT = re.compile(
-    r"\bno (?:(?:matching|available) )*(?:flights?|results?)\b"
-    r"|\b(?:could ?n[o']t|can ?not|can't|didn't) find any (?:\w+ )?(?:flights?|results?)\b",
+    r"\bno (?:(?:matching|available) )*(?:flights|results?)\b"
+    r"|\b(?:could ?n[o']t|can ?not|can't|didn't) find any (?:\w+ )?(?:flights|results?)\b",
+    re.IGNORECASE,
+)
+#: What a page that stops a robot says, whatever else it says about results.
+BLOCKED_TEXT = re.compile(
+    r"captcha|unusual traffic|access denied|\brobots?\b|\bbots?\b"
+    r"|\b(?:are|you're) (?:a )?(?:human|real)\b",
     re.IGNORECASE,
 )
 
@@ -124,15 +130,15 @@ def _scrape_results(
             "[data-resultid]",
         ]
 
+        # All at once: one after the other, a page with none of them takes 5 timeouts
         loaded = False
-        for selector in result_selectors:
-            try:
-                page.wait_for_selector(selector, timeout=timeout_seconds * 1000)
-                loaded = True
-                break
-            except Exception as e:
-                logger.debug("Kayak: results selector %r not found: %r", selector, e)
-                continue
+        try:
+            page.wait_for_selector(
+                ", ".join(result_selectors), timeout=timeout_seconds * 1000
+            )
+            loaded = True
+        except Exception as e:
+            logger.debug("Kayak: no results selector found: %r", e)
 
         if not loaded:
             logger.warning(
@@ -196,7 +202,8 @@ def _says_no_flights(page) -> bool:
     except Exception as e:
         logger.debug("Kayak: could not read the page text: %r", e)
         return False
-    return bool(NO_FLIGHTS_TEXT.search(text.replace("\u2019", "'")))
+    text = text.replace("\u2019", "'")
+    return bool(NO_FLIGHTS_TEXT.search(text)) and not BLOCKED_TEXT.search(text)
 
 
 def _extract_offers(page, request: SearchRequest) -> list[FlightOffer]:

@@ -30,6 +30,7 @@ class _Page:
 
     def __init__(self, text="", *, cards=None, waits_for=None):
         self.text, self.cards, self.waits_for = text, cards, waits_for
+        self.waits = 0
 
     def goto(self, *_, **__):
         pass
@@ -38,7 +39,8 @@ class _Page:
         pass
 
     def wait_for_selector(self, selector, **_):
-        if selector != self.waits_for:
+        self.waits += 1
+        if self.waits_for not in selector.split(", "):
             raise TimeoutError(selector)
 
     def query_selector(self, _):
@@ -91,15 +93,19 @@ def kayak_shows(monkeypatch):
         "Please confirm that you are a real KAYAK user",
         "Access denied",
         "Sorry, no robots. Flights to Reykjavik",
+        "Something went wrong. Flexible fares: no flight change fees",
+        "Verify you are human. We can't find any results because of unusual traffic",
         "",
         None,
     ],
 )
 def test_a_page_without_results_that_does_not_say_so_is_a_failure(kayak_shows, text):
-    closed = kayak_shows(_Page(text))
+    page = _Page(text)
+    closed = kayak_shows(page)
     with pytest.raises(RuntimeError, match="Kayak: the page has no results"):
         KayakSource().search(ONE_WAY)
     assert closed == ["context", "browser"]
+    assert page.waits == 1  # one timeout, not one per selector
 
 
 @pytest.mark.parametrize(
