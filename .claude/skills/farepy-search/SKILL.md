@@ -267,3 +267,5 @@ print(f"Removed {info['cleared']} cached files")
   down.
 - **Rate limits matter.** Google Flights may block after many rapid requests.
   Ryanair's safe rate is ~1 request per minute. The cache helps — use it.
+  A search in which any source failed is not cached, so repeating it asks all of
+  its sources again.

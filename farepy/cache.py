@@ -163,7 +163,9 @@ def list_cached_searches(*, cache_dir: str | None = None) -> list[dict]:
 
 
 def get_cached_result(cache_id: str, *, cache_dir: str | None = None) -> dict:
-    """Get a specific cached result by its ID (filename stem).
+    """Get a specific cached result by its ID (filename stem), whatever its age.
+
+    Check its ``sources_failed``: earlier versions also stored partial results.
 
     A cache id is a plain name: letters, digits, ``_`` and ``-``. Anything else
     raises ``ValueError``.

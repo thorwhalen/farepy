@@ -78,7 +78,8 @@ result = search_flights(
 ### Batch search
 
 Search multiple routes and dates in one call. Combinations run sequentially to
-respect API rate limits; caching avoids re-querying repeated combinations.
+respect API rate limits; caching avoids re-querying repeated combinations, unless a
+source failed.
 
 ```python
 from farepy import batch_search
