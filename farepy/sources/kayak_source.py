@@ -10,6 +10,19 @@ from farepy.base import FlightOffer, Itinerary, SearchRequest, Segment
 KAYAK_BASE = "https://www.kayak.com/flights"
 #: What playwright's launch error says when the browser was never installed.
 MISSING_BROWSER = "Executable doesn't exist"
+#: What a results page says when the route has no flights. A page with no results that
+#: does not say so is a page this scraper cannot read, or one that blocks the browser.
+NO_FLIGHTS_TEXT = re.compile(
+    r"\bno (?:(?:matching|available|flight) )*(?:flights|results?)\b"
+    r"|\b(?:could ?n[o']t|can ?not|can't|didn't) find any (?:\w+ )?(?:flights|results?)\b",
+    re.IGNORECASE,
+)
+#: What a page that stops a robot says, whatever else it says about results.
+BLOCKED_TEXT = re.compile(
+    r"\bcaptcha|unusual traffic|access denied|\brobots?\b|\ba bot\b|\bbots\b"
+    r"|\b(?:are|are you|you're) (?:a )?human\b|\ba real (?:\w+ )?(?:user|person|human)\b",
+    re.IGNORECASE,
+)
 
 # A scraper that swallows errors silently makes "no flights" indistinguishable
 # from "Kayak changed its markup" (thorwhalen/farepy#1). The per-attempt misses
@@ -157,29 +170,46 @@ def _scrape_results(
             page.evaluate("window.scrollBy(0, 1000)")
             time.sleep(1)
 
+        if not loaded and not _find_cards(page) and not _says_no_flights(page):
+            raise RuntimeError(
+                "Kayak: the page has no results and does not say there are none; it may "
+                "block automated browsers, or its markup may have changed"
+            )
         return _extract_offers(page, request)
 
     finally:
         context.close()
 
 
+def _find_cards(page) -> list:
+    """The result cards of the page. Kayak's class names vary, so several are tried."""
+    for selector in (
+        "[data-resultid]",
+        '[class*="resultInner"], [class*="nrc6-inner"]',  # inner containers
+        # Broader: flight result rows
+        '[class*="resultWrapper"], [class*="Flights-Results-FlightResultItem"]',
+    ):
+        cards = page.query_selector_all(selector)
+        if cards:
+            return cards
+    return []
+
+
+def _says_no_flights(page) -> bool:
+    """Whether the page itself says that the search has no results."""
+    try:
+        text = page.inner_text("body")
+    except Exception as e:
+        logger.debug("Kayak: could not read the page text: %r", e)
+        return False
+    text = text.replace("\u2019", "'")
+    return bool(NO_FLIGHTS_TEXT.search(text)) and not BLOCKED_TEXT.search(text)
+
+
 def _extract_offers(page, request: SearchRequest) -> list[FlightOffer]:
     """Extract flight offers from the Kayak results page."""
     offers = []
-
-    # Kayak uses various class naming conventions; try multiple approaches
-    # Approach 1: Look for result cards with data-resultid
-    cards = page.query_selector_all("[data-resultid]")
-
-    if not cards:
-        # Approach 2: result inner containers
-        cards = page.query_selector_all('[class*="resultInner"], [class*="nrc6-inner"]')
-
-    if not cards:
-        # Approach 3: broader search for flight result rows
-        cards = page.query_selector_all(
-            '[class*="resultWrapper"], [class*="Flights-Results-FlightResultItem"]'
-        )
+    cards = _find_cards(page)
 
     if not cards:
         logger.warning(
