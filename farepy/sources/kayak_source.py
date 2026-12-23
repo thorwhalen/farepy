@@ -13,14 +13,14 @@ MISSING_BROWSER = "Executable doesn't exist"
 #: What a results page says when the route has no flights. A page with no results that
 #: does not say so is a page this scraper cannot read, or one that blocks the browser.
 NO_FLIGHTS_TEXT = re.compile(
-    r"\bno (?:(?:matching|available) )*(?:flights|results?)\b"
+    r"\bno (?:(?:matching|available|flight) )*(?:flights|results?)\b"
     r"|\b(?:could ?n[o']t|can ?not|can't|didn't) find any (?:\w+ )?(?:flights|results?)\b",
     re.IGNORECASE,
 )
 #: What a page that stops a robot says, whatever else it says about results.
 BLOCKED_TEXT = re.compile(
-    r"captcha|unusual traffic|access denied|\brobots?\b|\bbots?\b"
-    r"|\b(?:are|you're) (?:a )?(?:human|real)\b",
+    r"\bcaptcha|unusual traffic|access denied|\brobots?\b|\ba bot\b|\bbots\b"
+    r"|\b(?:are|are you|you're) (?:a )?human\b|\ba real (?:\w+ )?(?:user|person|human)\b",
     re.IGNORECASE,
 )
 
@@ -120,31 +120,31 @@ def _scrape_results(
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=timeout_seconds * 1000)
 
-        # Wait for results to load — Kayak uses various selectors across versions
-        # Try multiple possible selectors
-        result_selectors = [
+        # Wait for results to load — Kayak uses various selectors across versions. All
+        # at once: one after the other, a page with none of them takes a timeout each
+        card_selectors = [
             '[class*="resultInner"]',
             '[class*="nrc6-inner"]',
-            '[class*="Flights-Results"]',
             ".resultWrapper",
             "[data-resultid]",
         ]
-
-        # All at once: one after the other, a page with none of them takes 5 timeouts
-        loaded = False
+        # The list around the cards is there before them, so it is only looked at after
+        # the wait: a list that is still empty then is a search with no results
+        list_selector = '[class*="Flights-Results"]'
         try:
             page.wait_for_selector(
-                ", ".join(result_selectors), timeout=timeout_seconds * 1000
+                ", ".join(card_selectors), timeout=timeout_seconds * 1000
             )
             loaded = True
         except Exception as e:
-            logger.debug("Kayak: no results selector found: %r", e)
+            logger.debug("Kayak: no result card appeared: %r", e)
+            loaded = page.query_selector(list_selector) is not None
 
         if not loaded:
             logger.warning(
                 "Kayak: none of the results selectors %s appeared within %ss; "
                 "falling back to a fixed wait (the page markup may have changed)",
-                result_selectors,
+                [*card_selectors, list_selector],
                 timeout_seconds,
             )
             # Last resort: wait a fixed time for dynamic content

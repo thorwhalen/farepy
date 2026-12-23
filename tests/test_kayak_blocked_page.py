@@ -26,10 +26,13 @@ class _Card:
 
 
 class _Page:
-    """A page with this text, whose ``cards`` and ``waits_for`` match these selectors."""
+    """A page with this text. ``cards`` is part of the selector its cards match; they are
+    there from the start, or (``late``) once a wait for them alone is over. ``results`` is
+    the list around them, there from the start."""
 
-    def __init__(self, text="", *, cards=None, waits_for=None):
-        self.text, self.cards, self.waits_for = text, cards, waits_for
+    def __init__(self, text="", *, cards=None, late=False, results=False):
+        self.text, self.cards, self.results = text, cards, results
+        self.late = late
         self.waits = 0
 
     def goto(self, *_, **__):
@@ -40,14 +43,18 @@ class _Page:
 
     def wait_for_selector(self, selector, **_):
         self.waits += 1
-        if self.waits_for not in selector.split(", "):
+        if self.results and "Flights-Results" in selector:
+            return  # the first match in the page: the cards are not waited for
+        if not (self.late and self.cards in selector):
             raise TimeoutError(selector)
+        self.late = False
 
-    def query_selector(self, _):
-        return None
+    def query_selector(self, selector):
+        return object() if self.results and "Flights-Results" in selector else None
 
     def query_selector_all(self, selector):
-        return [_Card()] if self.cards and self.cards in selector else []
+        there = self.cards and not self.late and self.cards in selector
+        return [_Card()] if there else []
 
     def inner_text(self, selector):
         assert selector == "body"
@@ -93,6 +100,9 @@ def kayak_shows(monkeypatch):
         "Please confirm that you are a real KAYAK user",
         "Access denied",
         "Sorry, no robots. Flights to Reykjavik",
+        "Are you human? No results.",
+        "What is a bot? No results",
+        "Confirm that you are a real KAYAK user. No flights found",
         "Something went wrong. Flexible fares: no flight change fees",
         "Verify you are human. We can't find any results because of unusual traffic",
         "",
@@ -112,6 +122,8 @@ def test_a_page_without_results_that_does_not_say_so_is_a_failure(kayak_shows, t
     "text",
     [
         "No flights found",
+        "No flight results found",
+        "No results found. Protected by reCAPTCHA. Prices are real-time. KAYAK bot for Slack",
         "Filters\nNo matching results found for this search",
         "We couldn\u2019t find any flights for these dates",
     ],
@@ -122,8 +134,17 @@ def test_a_page_that_says_there_are_none_is_an_empty_answer(kayak_shows, text):
 
 
 def test_an_empty_results_list_is_an_empty_answer(kayak_shows):
-    kayak_shows(_Page("MRS - REK", waits_for='[class*="Flights-Results"]'))
+    kayak_shows(_Page("MRS - REK", results=True))
     assert KayakSource().search(ONE_WAY) == []
+
+
+@pytest.mark.parametrize(
+    "cards", ["resultInner", "nrc6-inner", "resultWrapper", "data-resultid"]
+)
+def test_cards_that_come_after_the_list_around_them_are_waited_for(kayak_shows, cards):
+    kayak_shows(_Page("MRS - REK", cards=cards, late=True, results=True))
+    (offer,) = KayakSource().search(ONE_WAY)
+    assert offer.price == 312.0
 
 
 @pytest.mark.parametrize("cards", ["data-resultid", "FlightResultItem"])
