@@ -208,3 +208,41 @@ def test_use_cache_false_neither_reads_nor_writes(register, tmp_path):
     _search(tmp_path, sources=["alpha"], use_cache=False)
     assert len(stub.calls) == 2
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_search_with_a_failed_source_is_asked_again(register, tmp_path):
+    good, bad = register(
+        _stub_source("good", [_offer("good", 99.0)]),
+        _stub_source("flaky", error=RuntimeError("rate limited")),
+    )
+    first = _search(tmp_path, sources=["good", "flaky"])
+    assert [o["price"] for o in first["offers"]] == [99.0]  # still returned
+    assert first["sources_failed"] == {"flaky": "rate limited"}
+
+    register(_stub_source("flaky", [_offer("flaky", 45.0)]))  # the source is back
+    second = _search(tmp_path, sources=["good", "flaky"])
+    assert second["cached"] is False
+    assert second["sources_failed"] == {}
+    assert [o["price"] for o in second["offers"]] == [45.0, 99.0]
+
+    third = _search(tmp_path, sources=["good", "flaky"])
+    assert third["cached"] is True  # the complete answer is kept
+    assert [o["price"] for o in third["offers"]] == [45.0, 99.0]
+
+
+def test_a_failure_without_a_message_is_not_cached_either(register, tmp_path):
+    register(_stub_source("alpha", error=TimeoutError()))
+    result = _search(tmp_path, sources=["alpha"])
+    assert result["sources_failed"] == {"alpha": ""}
+    assert list(tmp_path.glob("*.json")) == []
+
+
+def test_a_failed_refresh_leaves_the_stored_answer_alone(register, tmp_path):
+    register(_stub_source("alpha", [_offer("alpha", 50.0)]))
+    _search(tmp_path, sources=["alpha"])
+    register(_stub_source("alpha", error=RuntimeError("down")))
+    expired = _search(tmp_path, sources=["alpha"], cache_ttl_hours=-1)
+    assert expired["sources_failed"] == {"alpha": "down"}
+    again = _search(tmp_path, sources=["alpha"])
+    assert again["cached"] is True
+    assert [o["price"] for o in again["offers"]] == [50.0]

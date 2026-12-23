@@ -81,8 +81,9 @@ def get_cached(
     cache_dir: str | None = None,
     ttl_hours: float = DEFAULT_TTL_HOURS,
 ) -> dict | None:
-    """Return cached result dict if fresh, else None.
+    """Return cached result dict if fresh and complete, else None.
 
+    An entry in which a source failed is a miss, so that the sources are asked again.
     Raises ``ValueError`` if an airport or a date of the request is not a plain name.
     """
     d = _cache_dir(cache_dir)
@@ -94,6 +95,9 @@ def get_cached(
     try:
         data = json.loads(path.read_text())
     except (json.JSONDecodeError, OSError):
+        return None
+
+    if data.get("sources_failed"):  # stored by a version that kept partial results
         return None
 
     # Check TTL

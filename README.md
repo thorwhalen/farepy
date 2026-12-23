@@ -106,7 +106,7 @@ DUB-STN  2026-08-01
 
 ### Cache
 
-Results are cached locally for 24 hours by default (in `~/.local/share/farepy/cache/`).
+Results are cached locally for 24 hours by default (in `~/.local/share/farepy/cache/`). A result in which a source failed (see `sources_failed`) is returned to you but not cached, so the next search asks the sources again.
 
 ```python
 from farepy import list_cached_searches, get_cached_result, clear_cache

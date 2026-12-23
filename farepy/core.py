@@ -51,7 +51,8 @@ def search_flights(
         inbound_departure_before: HH:MM filter
         inbound_arrival_after: HH:MM filter
         inbound_arrival_before: HH:MM filter
-        use_cache: Whether to use cached results
+        use_cache: Whether to use cached results. A result with failed sources is
+            returned but never cached, so the next call asks the sources again.
         cache_dir: Override default cache directory
         cache_ttl_hours: Cache time-to-live in hours
 
@@ -147,8 +148,9 @@ def search_flights(
         searched_at=now_iso(),
     )
 
-    # Cache the unfiltered results
-    if use_cache:
+    # Cache the unfiltered results, unless a source failed: a stored partial answer
+    # would stand in for the full one until it expires
+    if use_cache and not sources_failed:
         put_cache(result, sources_to_query, cache_dir=cache_dir)
 
     # Apply time filters to the result
