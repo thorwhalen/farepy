@@ -94,7 +94,9 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#farepy.sources.kayak_source.BLOCKED_TEXT"><code class="docutils literal notranslate"><span class="pre">BLOCKED_TEXT</span></code></a></li>
 <li><a class="reference internal" href="#farepy.sources.kayak_source.MISSING_BROWSER"><code class="docutils literal notranslate"><span class="pre">MISSING_BROWSER</span></code></a></li>
+<li><a class="reference internal" href="#farepy.sources.kayak_source.NO_FLIGHTS_TEXT"><code class="docutils literal notranslate"><span class="pre">NO_FLIGHTS_TEXT</span></code></a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -147,6 +149,12 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><a class="reference internal" href="#farepy.sources.kayak_source.MISSING_BROWSER" title="farepy.sources.kayak_source.MISSING_BROWSER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MISSING_BROWSER</span></code></a></p></td>
 <td><p>What playwright's launch error says when the browser was never installed.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#farepy.sources.kayak_source.NO_FLIGHTS_TEXT" title="farepy.sources.kayak_source.NO_FLIGHTS_TEXT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NO_FLIGHTS_TEXT</span></code></a></p></td>
+<td><p>What a results page says when the route has no flights.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.sources.kayak_source.BLOCKED_TEXT" title="farepy.sources.kayak_source.BLOCKED_TEXT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BLOCKED_TEXT</span></code></a></p></td>
+<td><p>What a page that stops a robot says, whatever else it says about results.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -161,9 +169,22 @@ data-aria-dark="Switch to auto color mode">
 </table>
 </div>
 <dl class="py data">
+<dt class="sig sig-object py" id="farepy.sources.kayak_source.BLOCKED_TEXT">
+<span class="sig-prename descclassname"><span class="pre">farepy.sources.kayak_source.</span></span><span class="sig-name descname"><span class="pre">BLOCKED_TEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile(&quot;\\bcaptcha|unusual</span> <span class="pre">traffic|access</span> <span class="pre">denied|\\brobots?\\b|\\ba</span> <span class="pre">bot\\b|\\bbots\\b|\\b(?:are|are</span> <span class="pre">you|you're)</span> <span class="pre">(?:a</span> <span class="pre">)?human\\b|\\ba</span> <span class="pre">real</span> <span class="pre">(?:\\w+</span> <span class="pre">)?(?:user|person|human)\\b&quot;,</span> <span class="pre">re.IGNORECASE)</span></span><a class="headerlink" href="#farepy.sources.kayak_source.BLOCKED_TEXT" title="Link to this definition">#</a></dt>
+<dd><p>What a page that stops a robot says, whatever else it says about results.</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="farepy.sources.kayak_source.MISSING_BROWSER">
 <span class="sig-prename descclassname"><span class="pre">farepy.sources.kayak_source.</span></span><span class="sig-name descname"><span class="pre">MISSING_BROWSER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;Executable</span> <span class="pre">doesn't</span> <span class="pre">exist&quot;</span></span><a class="headerlink" href="#farepy.sources.kayak_source.MISSING_BROWSER" title="Link to this definition">#</a></dt>
 <dd><p>What playwright’s launch error says when the browser was never installed.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="farepy.sources.kayak_source.NO_FLIGHTS_TEXT">
+<span class="sig-prename descclassname"><span class="pre">farepy.sources.kayak_source.</span></span><span class="sig-name descname"><span class="pre">NO_FLIGHTS_TEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">re.compile(&quot;\\bno</span> <span class="pre">(?:(?:matching|available|flight)</span> <span class="pre">)*(?:flights|results?)\\b|\\b(?:could</span> <span class="pre">?n[o']t|can</span> <span class="pre">?not|can't|didn't)</span> <span class="pre">find</span> <span class="pre">any</span> <span class="pre">(?:\\w+</span> <span class="pre">)?(?:flights|results?)\\b&quot;,</span> <span class="pre">re.IGNORECASE)</span></span><a class="headerlink" href="#farepy.sources.kayak_source.NO_FLIGHTS_TEXT" title="Link to this definition">#</a></dt>
+<dd><p>What a results page says when the route has no flights. A page with no results that
+does not say so is a page this scraper cannot read, or one that blocks the browser.</p>
 </dd></dl>
 
 </section>
@@ -208,7 +229,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=297ad043"></script>
+      <script src="../_static/documentation_options.js?v=8d02545a"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

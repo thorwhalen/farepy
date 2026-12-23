@@ -9,6 +9,8 @@ farepy.sources.kayak\_source
    .. autosummary::
    
       MISSING_BROWSER
+      NO_FLIGHTS_TEXT
+      BLOCKED_TEXT
    
    .. rubric:: Classes
 

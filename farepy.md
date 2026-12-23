@@ -1,4 +1,4 @@
-> built 2026-12-23 11:02 UTC from 07f0efd (main) · farepy 0.1.12. Details: build_info.json
+> built 2026-12-23 15:31 UTC from c76c757 (main) · farepy 0.1.13. Details: build_info.json
 
 # index.html.md
 
@@ -535,15 +535,26 @@ Kayak flight search adapter using playwright browser automation.
 
 | [`MISSING_BROWSER`](_autosummary/farepy.sources.kayak_source.html.md#farepy.sources.kayak_source.MISSING_BROWSER)   | What playwright's launch error says when the browser was never installed.   |
 |--------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`NO_FLIGHTS_TEXT`](_autosummary/farepy.sources.kayak_source.html.md#farepy.sources.kayak_source.NO_FLIGHTS_TEXT)   | What a results page says when the route has no flights.                     |
+| [`BLOCKED_TEXT`](_autosummary/farepy.sources.kayak_source.html.md#farepy.sources.kayak_source.BLOCKED_TEXT)      | What a page that stops a robot says, whatever else it says about results.   |
 
 ### Classes
 
 | `KayakSource`(\*[, timeout])   |    |
 |--------------------------------|----|
 
+### farepy.sources.kayak_source.BLOCKED_TEXT *= re.compile("\\\\bcaptcha|unusual traffic|access denied|\\\\brobots?\\\\b|\\\\ba bot\\\\b|\\\\bbots\\\\b|\\\\b(?:are|are you|you're) (?:a )?human\\\\b|\\\\ba real (?:\\\\w+ )?(?:user|person|human)\\\\b", re.IGNORECASE)*
+
+What a page that stops a robot says, whatever else it says about results.
+
 ### farepy.sources.kayak_source.MISSING_BROWSER *= "Executable doesn't exist"*
 
 What playwright’s launch error says when the browser was never installed.
+
+### farepy.sources.kayak_source.NO_FLIGHTS_TEXT *= re.compile("\\\\bno (?:(?:matching|available|flight) )\*(?:flights|results?)\\\\b|\\\\b(?:could ?n[o']t|can ?not|can't|didn't) find any (?:\\\\w+ )?(?:flights|results?)\\\\b", re.IGNORECASE)*
+
+What a results page says when the route has no flights. A page with no results that
+does not say so is a page this scraper cannot read, or one that blocks the browser.
 
 
 # _autosummary/farepy.sources.ryanair_source.html.md
@@ -725,20 +736,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 11:02 UTC** from commit 07f0efd on branch main, for **farepy 0.1.12** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:31 UTC** from commit c76c757 on branch main, for **farepy 0.1.13** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.12) is ahead of the latest release on PyPI (0.1.11): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 07f0efd471330b86513df03764483143fcedf41b |
+| Commit              | c76c757eff75f0caa53822618e509568edc33f12 |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.12                                   |
+| Tags at this commit | 0.1.13                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/farepy     |
 
@@ -747,15 +756,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/farepy                                                             |
-| Run          | 51315640756                                                                   |
+| Run          | 51369178420                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | f06f888f0978d2ac13cfd3661083eb888022b78e (in the history of the built commit) |
+| Event commit | a39b01b02e731a99b6c207c292422d4fea923e27 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.28  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -774,14 +783,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.11, older than the documented version (0.1.12).
+Latest release: 0.1.13, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/farepy && cd farepy
-git checkout 07f0efd471330b86513df03764483143fcedf41b
-pip install "epythet==0.2.26"
+git checkout c76c757eff75f0caa53822618e509568edc33f12
+pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
