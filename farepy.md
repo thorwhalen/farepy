@@ -1,4 +1,4 @@
-> built 2026-12-24 09:25 UTC from 491c53a (main) · farepy 0.1.16. Details: build_info.json
+> built 2026-12-24 09:33 UTC from f893def (main) · farepy 0.1.17. Details: build_info.json
 
 # index.html.md
 
@@ -545,6 +545,20 @@ versions this source works with).
 | `GoogleFlightsSource`(\*\*_kwargs)   |    |
 |--------------------------------------|----|
 
+### Exceptions
+
+| [`GoogleConsentPage`](_autosummary/farepy.sources.google_flights_source.html.md#farepy.sources.google_flights_source.GoogleConsentPage)   | Google answered a search with its cookie consent page instead of results.   |
+|----------------------------------------------------------------------|-----------------------------------------------------------------------------|
+
+### *exception* farepy.sources.google_flights_source.GoogleConsentPage
+
+Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
+
+Google answered a search with its cookie consent page instead of results.
+
+Not an empty result: the search was not run. Answering the page is left to
+whoever runs the search.
+
 
 # _autosummary/farepy.sources.kayak_source.html.md
 
@@ -779,7 +793,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 09:25 UTC** from commit 491c53a on branch main, for **farepy 0.1.16** (from pyproject.toml).
+This documentation was built on **2026-12-24 09:33 UTC** from commit f893def on branch main, for **farepy 0.1.17** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -788,9 +802,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 491c53ab52405c86e287be9ceba2f11245d38fa3 |
+| Commit              | f893def2c109d1aea6f9a0b6d979a9983a837cb6 |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.16                                   |
+| Tags at this commit | 0.1.17                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/farepy     |
 
@@ -799,9 +813,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/farepy                                                             |
-| Run          | 51554832051                                                                   |
+| Run          | 51556169661                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 37a73fb3ab01696f2cce83e0d868a189a557b887 (in the history of the built commit) |
+| Event commit | eacc56eb036b748ed35bcec6b89dd186e20c152b (in the history of the built commit) |
 
 ## Tools
 
@@ -826,13 +840,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.16, the same as the documented version.
+Latest release: 0.1.17, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/farepy && cd farepy
-git checkout 491c53ab52405c86e287be9ceba2f11245d38fa3
+git checkout f893def2c109d1aea6f9a0b6d979a9983a837cb6
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

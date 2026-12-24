@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-24 09:25 UTC** from commit 491c53a on branch main, for **farepy 0.1.16** (from pyproject.toml).
+This documentation was built on **2026-12-24 09:33 UTC** from commit f893def on branch main, for **farepy 0.1.17** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 491c53ab52405c86e287be9ceba2f11245d38fa3 |
+| Commit              | f893def2c109d1aea6f9a0b6d979a9983a837cb6 |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.16                                   |
+| Tags at this commit | 0.1.17                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/farepy     |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/farepy                                                             |
-| Run          | 51554832051                                                                   |
+| Run          | 51556169661                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 37a73fb3ab01696f2cce83e0d868a189a557b887 (in the history of the built commit) |
+| Event commit | eacc56eb036b748ed35bcec6b89dd186e20c152b (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.16, the same as the documented version.
+Latest release: 0.1.17, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/farepy && cd farepy
-git checkout 491c53ab52405c86e287be9ceba2f11245d38fa3
+git checkout f893def2c109d1aea6f9a0b6d979a9983a837cb6
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -13,3 +13,17 @@ versions this source works with).
 
 | `GoogleFlightsSource`(\*\*_kwargs)   |    |
 |--------------------------------------|----|
+
+### Exceptions
+
+| [`GoogleConsentPage`](#farepy.sources.google_flights_source.GoogleConsentPage)   | Google answered a search with its cookie consent page instead of results.   |
+|----------------------------------------------------------------------|-----------------------------------------------------------------------------|
+
+### *exception* farepy.sources.google_flights_source.GoogleConsentPage
+
+Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
+
+Google answered a search with its cookie consent page instead of results.
+
+Not an empty result: the search was not run. Answering the page is left to
+whoever runs the search.

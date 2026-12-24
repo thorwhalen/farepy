@@ -10,3 +10,9 @@ farepy.sources.google\_flights\_source
    
       GoogleFlightsSource
    
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      GoogleConsentPage
+   
