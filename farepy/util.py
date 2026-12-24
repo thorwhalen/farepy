@@ -5,6 +5,28 @@ import re
 from datetime import datetime, timezone
 
 
+MAX_MESSAGE_CHARS = 300
+
+
+def one_line(message: str, *, max_chars: int = MAX_MESSAGE_CHARS) -> str:
+    """The first non-blank line of ``message``, cut to ``max_chars`` with an ellipsis.
+
+    Error messages from scraping libraries can carry a whole page; a source's
+    failure is reported in one line.
+
+    >>> one_line("No flights found:\\n<html>...")
+    'No flights found:'
+    >>> one_line("\\n  Timed out  \\nmore")
+    'Timed out'
+    >>> one_line("x" * 10, max_chars=5)
+    'xxxx…'
+    >>> one_line("")
+    ''
+    """
+    first = next((line.strip() for line in message.splitlines() if line.strip()), "")
+    return first if len(first) <= max_chars else first[: max_chars - 1] + "…"
+
+
 def parse_iso_duration(duration: str) -> int | None:
     """Parse ISO 8601 duration string to minutes.
 
