@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 import re
-import tempfile
+import secrets
 from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -15,16 +15,6 @@ DEFAULT_CACHE_DIR = Path.home() / ".local" / "share" / "farepy" / "cache"
 DEFAULT_TTL_HOURS = 24
 
 _PLAIN_NAME = re.compile(r"[A-Za-z0-9_-]+")
-
-
-def _read_umask() -> int:
-    mask = os.umask(0)
-    os.umask(mask)
-    return mask
-
-
-#: The mode a plain ``open(path, "w")`` gives a new file, which cache files keep.
-_FILE_MODE = 0o666 & ~_read_umask()
 
 
 def _cache_dir(cache_dir: str | None = None) -> Path:
@@ -169,17 +159,22 @@ def _write_atomically(path: Path, text: str) -> None:
     """Write ``text`` to ``path`` so that a reader sees the old file or the new, whole.
 
     The temporary file is hidden and does not end in ``.json``, so listing and
-    clearing the cache never see it. The entry gets the mode a plain write would give
-    it (``mkstemp`` alone would make it readable by its owner only).
+    clearing the cache never see it. It is created as ``open(path, "w")`` creates a
+    file (mode 0o666 less the umask), so the entry is as readable as before.
     """
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    while True:
+        tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+        try:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+            break
+        except FileExistsError:
+            continue
     try:
         with os.fdopen(fd, "w") as f:
             f.write(text)
-        os.chmod(tmp, _FILE_MODE)
         os.replace(tmp, path)
     except BaseException:
-        Path(tmp).unlink(missing_ok=True)
+        tmp.unlink(missing_ok=True)
         raise
 
 

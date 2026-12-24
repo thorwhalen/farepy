@@ -160,12 +160,18 @@ def test_clear_cache_skips_a_file_removed_meanwhile(tmp_path, monkeypatch):
     assert cache.clear_cache(cache_dir=str(tmp_path)) == {"cleared": 1}
 
 
-def test_an_entry_keeps_the_mode_of_a_plain_write(tmp_path):
-    fname = cache.put_cache(_result(), ["alpha"], cache_dir=str(tmp_path))
-    plain = tmp_path / "plain.txt"
-    plain.write_text("x")
+@pytest.mark.skipif(os.name != "posix", reason="file modes are POSIX")
+@pytest.mark.parametrize("umask", [0o022, 0o027])
+def test_an_entry_keeps_the_mode_of_a_plain_write(tmp_path, umask):
+    previous = os.umask(umask)  # set after import: the mode must follow it
+    try:
+        fname = cache.put_cache(_result(), ["alpha"], cache_dir=str(tmp_path))
+        plain = tmp_path / "plain.txt"
+        plain.write_text("x")
+    finally:
+        os.umask(previous)
     mode = stat.S_IMODE(os.stat(tmp_path / fname).st_mode)
-    assert mode == stat.S_IMODE(os.stat(plain).st_mode)
+    assert mode == stat.S_IMODE(os.stat(plain).st_mode) == 0o666 & ~umask
 
 
 def test_one_line_refuses_a_cap_below_one():
