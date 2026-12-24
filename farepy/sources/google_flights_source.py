@@ -18,6 +18,20 @@ _INSTALL_HINT = 'pip install "farepy[google_flights]"'
 # primp from this major on lacks the browser profile fast-flights 2.x impersonates.
 # Keep in step with the `google_flights` extra in pyproject.toml.
 _PRIMP_BELOW_MAJOR = 1
+# Text of Google's cookie consent page, as fast-flights quotes it when it finds no
+# flights on it (lower case): the page's title, and the host its links point to.
+_CONSENT_PAGE_MARKERS = ("before you continue to google", "consent.google.com")
+CONSENT_MESSAGE = (
+    "Google asks for cookie consent from this address, so it returned no flights"
+)
+
+
+class GoogleConsentPage(RuntimeError):
+    """Google answered a search with its cookie consent page instead of results.
+
+    Not an empty result: the search was not run. Answering the page is left to
+    whoever runs the search.
+    """
 
 
 class GoogleFlightsSource:
@@ -85,10 +99,15 @@ class GoogleFlightsSource:
             max_stops=max_stops,
         )
 
-        result = get_flights_from_filter(
-            filter=filt,
-            currency=request.currency or "",
-        )
+        try:
+            result = get_flights_from_filter(
+                filter=filt,
+                currency=request.currency or "",
+            )
+        except RuntimeError as e:
+            if _is_consent_page(str(e)):
+                raise GoogleConsentPage(CONSENT_MESSAGE) from e
+            raise
 
         offers = []
         for flight in result.flights:
@@ -97,6 +116,18 @@ class GoogleFlightsSource:
                 offers.append(offer)
 
         return offers
+
+
+def _is_consent_page(text: str) -> bool:
+    """Whether ``text`` (an error quoting the page fast-flights got) is the consent page.
+
+    >>> _is_consent_page("No flights found:\\nEN * Deutsch\\n# Before you continue to Google")
+    True
+    >>> _is_consent_page("No flights found:\\nMarseille to Reykjavik\\nNo results")
+    False
+    """
+    lowered = text.lower()
+    return any(marker in lowered for marker in _CONSENT_PAGE_MARKERS)
 
 
 def _search_api():
