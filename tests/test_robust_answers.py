@@ -4,11 +4,15 @@ Each test builds its own stub or file; nothing is fetched.
 """
 
 import json
+import os
+import stat
 import threading
 import types
 from pathlib import Path
 
 import farepy.sources
+import pytest
+
 from farepy import cache, core
 from farepy.base import FlightOffer, Itinerary, SearchRequest, SearchResult, Segment
 from farepy.sources import google_flights_source as gf
@@ -108,12 +112,8 @@ def test_a_failed_write_keeps_the_old_entry_and_no_temporary_file(tmp_path, monk
         raise OSError("disk full")
 
     monkeypatch.setattr(cache.os, "replace", _refuse)
-    try:
+    with pytest.raises(OSError, match="disk full"):
         cache.put_cache(_result(200.0), ["alpha"], cache_dir=str(tmp_path))
-    except OSError:
-        pass
-    else:
-        raise AssertionError("the write should have failed")
     assert [p.name for p in tmp_path.iterdir()] == [fname]
     assert json.loads((tmp_path / fname).read_text())["offers"][0]["price"] == 100.0
 
@@ -123,13 +123,16 @@ def test_readers_never_see_a_half_written_entry(tmp_path):
     fname = cache.put_cache(big[0], ["alpha"], cache_dir=str(tmp_path))
     path = tmp_path / fname
     stop = threading.Event()
-    errors = []
+    errors, writer_errors = [], []
 
     def _write():
         i = 0
-        while not stop.is_set():
-            cache.put_cache(big[i % 2], ["alpha"], cache_dir=str(tmp_path))
-            i += 1
+        try:
+            while not stop.is_set():
+                cache.put_cache(big[i % 2], ["alpha"], cache_dir=str(tmp_path))
+                i += 1
+        except Exception as e:  # reported below: a thread's error is otherwise lost
+            writer_errors.append(e)
 
     writer = threading.Thread(target=_write)
     writer.start()
@@ -142,7 +145,7 @@ def test_readers_never_see_a_half_written_entry(tmp_path):
     finally:
         stop.set()
         writer.join()
-    assert errors == []
+    assert errors == [] and writer_errors == []
 
 
 def test_clear_cache_skips_a_file_removed_meanwhile(tmp_path, monkeypatch):
@@ -155,3 +158,18 @@ def test_clear_cache_skips_a_file_removed_meanwhile(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "glob", _glob_with_a_vanished_file)
     assert cache.clear_cache(cache_dir=str(tmp_path)) == {"cleared": 1}
+
+
+def test_an_entry_keeps_the_mode_of_a_plain_write(tmp_path):
+    fname = cache.put_cache(_result(), ["alpha"], cache_dir=str(tmp_path))
+    plain = tmp_path / "plain.txt"
+    plain.write_text("x")
+    mode = stat.S_IMODE(os.stat(tmp_path / fname).st_mode)
+    assert mode == stat.S_IMODE(os.stat(plain).st_mode)
+
+
+def test_one_line_refuses_a_cap_below_one():
+    from farepy.util import one_line
+
+    with pytest.raises(ValueError, match="max_chars"):
+        one_line("anything", max_chars=0)

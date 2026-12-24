@@ -23,6 +23,8 @@ def one_line(message: str, *, max_chars: int = MAX_MESSAGE_CHARS) -> str:
     >>> one_line("")
     ''
     """
+    if max_chars < 1:
+        raise ValueError(f"max_chars must be at least 1, not {max_chars!r}")
     first = next((line.strip() for line in message.splitlines() if line.strip()), "")
     return first if len(first) <= max_chars else first[: max_chars - 1] + "…"
 

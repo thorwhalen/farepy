@@ -17,6 +17,16 @@ DEFAULT_TTL_HOURS = 24
 _PLAIN_NAME = re.compile(r"[A-Za-z0-9_-]+")
 
 
+def _read_umask() -> int:
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
+
+
+#: The mode a plain ``open(path, "w")`` gives a new file, which cache files keep.
+_FILE_MODE = 0o666 & ~_read_umask()
+
+
 def _cache_dir(cache_dir: str | None = None) -> Path:
     d = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
     d.mkdir(parents=True, exist_ok=True)
@@ -159,12 +169,14 @@ def _write_atomically(path: Path, text: str) -> None:
     """Write ``text`` to ``path`` so that a reader sees the old file or the new, whole.
 
     The temporary file is hidden and does not end in ``.json``, so listing and
-    clearing the cache never see it.
+    clearing the cache never see it. The entry gets the mode a plain write would give
+    it (``mkstemp`` alone would make it readable by its owner only).
     """
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w") as f:
             f.write(text)
+        os.chmod(tmp, _FILE_MODE)
         os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
