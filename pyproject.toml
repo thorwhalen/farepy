@@ -47,10 +47,12 @@ Repository = "https://github.com/thorwhalen/farepy"
 Issues = "https://github.com/thorwhalen/farepy/issues"
 
 [project.optional-dependencies]
-google_flights = ["fast-flights"]
+# fast-flights 3 removed the API the source uses, and primp 1+ no longer has the
+# browser profile fast-flights 2.2 asks for (thorwhalen/farepy#15).
+google_flights = ["fast-flights>=2.2,<3", "primp<1"]
 ryanair = ["ryanair-py"]
 kayak = ["playwright"]
-all = ["fast-flights", "ryanair-py", "playwright"]
+all = ["fast-flights>=2.2,<3", "primp<1", "ryanair-py", "playwright"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

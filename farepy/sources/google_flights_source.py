@@ -4,13 +4,20 @@ Uses reverse-engineered Protobuf encoding to query Google Flights directly
 via HTTP -- no browser automation needed. Covers virtually all European LCCs
 including Ryanair, easyJet, Wizz Air, Vueling, Transavia, and more.
 
-Install: pip install fast-flights
+Install: pip install "farepy[google_flights]" (bounds fast-flights and primp to
+versions this source works with).
 """
 
 import re
 from datetime import datetime, timedelta
+from importlib.metadata import PackageNotFoundError, version
 
 from farepy.base import FlightOffer, Itinerary, SearchRequest, Segment
+
+_INSTALL_HINT = 'pip install "farepy[google_flights]"'
+# primp from this major on lacks the browser profile fast-flights 2.x impersonates.
+# Keep in step with the `google_flights` extra in pyproject.toml.
+_PRIMP_BELOW_MAJOR = 1
 
 
 class GoogleFlightsSource:
@@ -20,20 +27,34 @@ class GoogleFlightsSource:
         pass
 
     def is_available(self) -> tuple[bool, str]:
+        """Say whether the installed fast-flights and primp can run :meth:`search`.
+
+        Checks the names ``search`` imports (fast-flights 3 removed them) and that
+        primp is below the version the ``google_flights`` extra allows.
+        """
         try:
             import fast_flights  # noqa: F401
-
-            return True, "Google Flights source ready (via fast-flights)."
         except ImportError:
-            return False, "fast-flights not installed. Run: pip install fast-flights"
+            return False, f"fast-flights not installed. Run: {_INSTALL_HINT}"
+        try:
+            _search_api()
+        except Exception as e:  # ImportError, or whatever a lazy module raises
+            found = _installed_version("fast-flights") or "(unknown version)"
+            return False, (
+                f"fast-flights {found} lacks the API this source uses ({e}); "
+                f"it needs fast-flights 2.x. Run: {_INSTALL_HINT}"
+            )
+        primp = _installed_version("primp")
+        if _major(primp) >= _PRIMP_BELOW_MAJOR:
+            return False, (
+                f"primp {primp} cannot impersonate the browser fast-flights 2.x "
+                f"asks for; this source needs primp<{_PRIMP_BELOW_MAJOR}. "
+                f"Run: {_INSTALL_HINT}"
+            )
+        return True, "Google Flights source ready (via fast-flights)."
 
     def search(self, request: SearchRequest) -> list[FlightOffer]:
-        from fast_flights import (
-            FlightData,
-            Passengers,
-            create_filter,
-            get_flights_from_filter,
-        )
+        FlightData, Passengers, create_filter, get_flights_from_filter = _search_api()
 
         flight_data = [
             FlightData(
@@ -76,6 +97,39 @@ class GoogleFlightsSource:
                 offers.append(offer)
 
         return offers
+
+
+def _search_api():
+    """The fast-flights names :meth:`GoogleFlightsSource.search` uses.
+
+    Raises ImportError when the installed fast-flights lacks them (fast-flights 3).
+    """
+    from fast_flights import (
+        FlightData,
+        Passengers,
+        create_filter,
+        get_flights_from_filter,
+    )
+
+    return FlightData, Passengers, create_filter, get_flights_from_filter
+
+
+def _installed_version(distribution: str) -> str | None:
+    """The installed version of ``distribution``, or None when it is not installed."""
+    try:
+        return version(distribution)
+    except PackageNotFoundError:
+        return None
+
+
+def _major(version_str: str | None) -> int:
+    """The leading number of a version string; -1 when there is none.
+
+    >>> _major('0.15.0'), _major('2.0.2'), _major(None), _major('dev')
+    (0, 2, -1, -1)
+    """
+    m = re.match(r"\d+", version_str or "")
+    return int(m.group()) if m else -1
 
 
 def _convert_flight(flight, request: SearchRequest) -> FlightOffer | None:

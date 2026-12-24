@@ -4,8 +4,10 @@ The fixture mirrors the attribute shape of fast-flights' ``Flight``; a fake
 ``fast_flights`` module stands in for the library, so nothing is fetched.
 """
 
+import re
 import sys
 import types
+from pathlib import Path
 
 import pytest
 
@@ -43,6 +45,8 @@ def fake_fast_flights(monkeypatch, flights):
     for fn in (FlightData, Passengers, create_filter, get_flights_from_filter):
         setattr(module, fn.__name__, fn)
     monkeypatch.setitem(sys.modules, "fast_flights", module)
+    # The versions installed on the machine must not decide the result
+    monkeypatch.setattr(gf, "_installed_version", lambda name: None)
     return calls
 
 
@@ -109,4 +113,51 @@ def test_is_available_reflects_the_library(fake_fast_flights, monkeypatch):
     assert GoogleFlightsSource().is_available()[0] is True
     monkeypatch.setitem(sys.modules, "fast_flights", None)
     ok, msg = GoogleFlightsSource().is_available()
-    assert not ok and "pip install fast-flights" in msg
+    assert not ok and 'pip install "farepy[google_flights]"' in msg
+
+
+def _versions(monkeypatch, **installed):
+    """Make the source see these distribution versions (None: not installed)."""
+    monkeypatch.setattr(gf, "_installed_version", lambda name: installed.get(name))
+
+
+def test_fast_flights_without_the_search_api_is_not_available(monkeypatch):
+    # fast-flights 3 dropped FlightData and get_flights_from_filter
+    module = types.ModuleType("fast_flights")
+    module.Passengers = module.create_filter = object
+    monkeypatch.setitem(sys.modules, "fast_flights", module)
+    _versions(monkeypatch, **{"fast-flights": "3.1.0", "primp": "2.0.2"})
+    ok, msg = GoogleFlightsSource().is_available()
+    assert not ok and "3.1.0" in msg and "FlightData" in msg
+
+
+def test_fast_flights_of_unknown_version_is_named_so(monkeypatch):
+    monkeypatch.setitem(sys.modules, "fast_flights", types.ModuleType("fast_flights"))
+    _versions(monkeypatch)
+    ok, msg = GoogleFlightsSource().is_available()
+    assert not ok and "fast-flights (unknown version) lacks" in msg
+
+
+def test_the_extras_carry_the_bounds_the_source_checks():
+    pyproject = (Path(__file__).parents[1] / "pyproject.toml").read_text()
+    for extra in ("google_flights", "all"):
+        (line,) = re.findall(rf"^{extra} = \[.*$", pyproject, flags=re.M)
+        assert f'"primp<{gf._PRIMP_BELOW_MAJOR}"' in line, line
+
+
+@pytest.mark.parametrize("primp", ["1.3.1", "2.0.2"])
+def test_primp_from_1_on_is_not_available(fake_fast_flights, monkeypatch, primp):
+    _versions(monkeypatch, **{"fast-flights": "2.2", "primp": primp})
+    ok, msg = GoogleFlightsSource().is_available()
+    assert not ok and primp in msg and "primp<1" in msg
+
+
+@pytest.mark.parametrize("primp", ["0.15.0", None])
+def test_fast_flights_2_with_old_or_unlisted_primp_is_available(
+    fake_fast_flights, monkeypatch, primp
+):
+    _versions(monkeypatch, **{"fast-flights": "2.2", "primp": primp})
+    assert GoogleFlightsSource().is_available() == (
+        True,
+        "Google Flights source ready (via fast-flights).",
+    )
