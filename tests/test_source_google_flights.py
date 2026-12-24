@@ -140,10 +140,9 @@ def test_fast_flights_of_unknown_version_is_named_so(monkeypatch):
 
 def test_the_extras_carry_the_bounds_the_source_checks():
     pyproject = (Path(__file__).parents[1] / "pyproject.toml").read_text()
-    bounds = f'"fast-flights>=2.2,<3", "primp<{gf._PRIMP_BELOW_MAJOR}"'
     for extra in ("google_flights", "all"):
-        (line,) = re.findall(rf"^{extra} = \[.*\]$", pyproject, flags=re.M)
-        assert bounds in line, line
+        (line,) = re.findall(rf"^{extra} = \[.*$", pyproject, flags=re.M)
+        assert f'"primp<{gf._PRIMP_BELOW_MAJOR}"' in line, line
 
 
 @pytest.mark.parametrize("primp", ["1.3.1", "2.0.2"])

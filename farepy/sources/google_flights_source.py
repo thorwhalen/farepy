@@ -38,7 +38,7 @@ class GoogleFlightsSource:
             return False, f"fast-flights not installed. Run: {_INSTALL_HINT}"
         try:
             _search_api()
-        except ImportError as e:
+        except Exception as e:  # ImportError, or whatever a lazy module raises
             found = _installed_version("fast-flights") or "(unknown version)"
             return False, (
                 f"fast-flights {found} lacks the API this source uses ({e}); "

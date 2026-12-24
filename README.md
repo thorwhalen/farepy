@@ -9,9 +9,9 @@ worrying about each API's quirks.
 ## Install
 
 ```bash
-pip install farepy[google_flights]   # Google Flights (recommended, broadest coverage)
-pip install farepy[ryanair]          # Ryanair direct fares
-pip install farepy[all]              # Everything
+pip install "farepy[google_flights]" # Google Flights (recommended, broadest coverage)
+pip install "farepy[ryanair]"        # Ryanair direct fares
+pip install "farepy[all]"            # Everything
 ```
 
 ## Usage
@@ -146,7 +146,7 @@ for s in available_sources():
 
 | Source | Coverage | Install | Notes |
 |---|---|---|---|
-| `google_flights` | ~All airlines via Google Flights | `pip install farepy[google_flights]` | Protobuf API, no browser needed, broadest coverage |
+| `google_flights` | ~All airlines via Google Flights | `pip install "farepy[google_flights]"` | Protobuf API, no browser needed, broadest coverage |
 | `ryanair` | Ryanair only | `pip install farepy[ryanair]` | Direct fare finder API, includes flight numbers |
 | `kayak` | ~All airlines via Kayak | `pip install farepy[kayak]` | Experimental, requires Playwright + Chromium |
 
