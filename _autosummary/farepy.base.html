@@ -240,8 +240,8 @@ data-aria-dark="Switch to auto color mode">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">farepy.base.</span></span><span class="sig-name descname"><span class="pre">Segment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">departure_airport</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_airport</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">departure_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carrier</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carrier_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flight_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_minutes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aircraft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/farepy/base.html#Segment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#farepy.base.Segment" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>A single flight leg (one takeoff-to-landing).</p>
-<p>**Times are local wall-clock times at the airport they refer to, with no
-zone** (<code class="docutils literal notranslate"><span class="pre">departure_time</span></code> at <code class="docutils literal notranslate"><span class="pre">departure_airport</span></code>, <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code> at
+<p><strong>Times are local wall-clock times at the airport they refer to, with no
+zone</strong> (<code class="docutils literal notranslate"><span class="pre">departure_time</span></code> at <code class="docutils literal notranslate"><span class="pre">departure_airport</span></code>, <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code> at
 <code class="docutils literal notranslate"><span class="pre">arrival_airport</span></code>), which is how airlines and every source publish them.
 They are naive on purpose: attaching a zone would need an airport-to-zone
 table this package does not carry. So compare or sort them only against
@@ -296,7 +296,7 @@ that does not report a time leaves it as <code class="docutils literal notransla
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=468bc497"></script>
+      <script src="../_static/documentation_options.js?v=e2f3408e"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

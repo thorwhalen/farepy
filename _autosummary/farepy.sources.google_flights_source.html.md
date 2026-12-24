@@ -6,7 +6,8 @@ Uses reverse-engineered Protobuf encoding to query Google Flights directly
 via HTTP – no browser automation needed. Covers virtually all European LCCs
 including Ryanair, easyJet, Wizz Air, Vueling, Transavia, and more.
 
-Install: pip install fast-flights
+Install: pip install “farepy[google_flights]” (bounds fast-flights and primp to
+versions this source works with).
 
 ### Classes
 
