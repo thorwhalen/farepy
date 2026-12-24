@@ -152,11 +152,11 @@ In `pyproject.toml`:
 
 ```toml
 [project.optional-dependencies]
-google_flights = ["fast-flights"]
+google_flights = ["fast-flights>=2.2,<3", "primp<1"]
 ryanair = ["ryanair-py"]
 kayak = ["playwright"]
 transavia = ["httpx"]                                   # new
-all = ["fast-flights", "ryanair-py", "playwright", "httpx"]  # update
+all = ["fast-flights>=2.2,<3", "primp<1", "ryanair-py", "playwright", "httpx"]  # update
 ```
 
 ### 4. Verify

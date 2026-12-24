@@ -109,4 +109,38 @@ def test_is_available_reflects_the_library(fake_fast_flights, monkeypatch):
     assert GoogleFlightsSource().is_available()[0] is True
     monkeypatch.setitem(sys.modules, "fast_flights", None)
     ok, msg = GoogleFlightsSource().is_available()
-    assert not ok and "pip install fast-flights" in msg
+    assert not ok and 'pip install "farepy[google_flights]"' in msg
+
+
+def _versions(monkeypatch, **installed):
+    """Make the source see these distribution versions (None: not installed)."""
+    monkeypatch.setattr(gf, "_installed_version", lambda name: installed.get(name))
+
+
+def test_fast_flights_without_the_search_api_is_not_available(monkeypatch):
+    # fast-flights 3 dropped FlightData and get_flights_from_filter
+    module = types.ModuleType("fast_flights")
+    module.Passengers = module.create_filter = object
+    monkeypatch.setitem(sys.modules, "fast_flights", module)
+    _versions(monkeypatch, **{"fast-flights": "3.1.0", "primp": "2.0.2"})
+    ok, msg = GoogleFlightsSource().is_available()
+    assert not ok
+    assert "3.1.0" in msg and "FlightData" in msg and "get_flights_from_filter" in msg
+
+
+@pytest.mark.parametrize("primp", ["1.3.1", "2.0.2"])
+def test_primp_from_1_on_is_not_available(fake_fast_flights, monkeypatch, primp):
+    _versions(monkeypatch, **{"fast-flights": "2.2", "primp": primp})
+    ok, msg = GoogleFlightsSource().is_available()
+    assert not ok and primp in msg and "primp<1" in msg
+
+
+@pytest.mark.parametrize("primp", ["0.15.0", None])
+def test_fast_flights_2_with_old_or_unlisted_primp_is_available(
+    fake_fast_flights, monkeypatch, primp
+):
+    _versions(monkeypatch, **{"fast-flights": "2.2", "primp": primp})
+    assert GoogleFlightsSource().is_available() == (
+        True,
+        "Google Flights source ready (via fast-flights).",
+    )
