@@ -15,8 +15,6 @@ from importlib.metadata import PackageNotFoundError, version
 from farepy.base import FlightOffer, Itinerary, SearchRequest, Segment
 
 _INSTALL_HINT = 'pip install "farepy[google_flights]"'
-# The fast-flights names `search` imports; fast-flights 3 no longer has them.
-_SEARCH_NAMES = ("FlightData", "Passengers", "create_filter", "get_flights_from_filter")
 # primp from this major on lacks the browser profile fast-flights 2.x impersonates.
 # Keep in step with the `google_flights` extra in pyproject.toml.
 _PRIMP_BELOW_MAJOR = 1
@@ -35,15 +33,16 @@ class GoogleFlightsSource:
         primp is below the version the ``google_flights`` extra allows.
         """
         try:
-            import fast_flights
+            import fast_flights  # noqa: F401
         except ImportError:
             return False, f"fast-flights not installed. Run: {_INSTALL_HINT}"
-        missing = [name for name in _SEARCH_NAMES if not hasattr(fast_flights, name)]
-        if missing:
+        try:
+            _search_api()
+        except ImportError as e:
+            found = _installed_version("fast-flights") or "(unknown version)"
             return False, (
-                f"fast-flights {_installed_version('fast-flights')} lacks "
-                f"{', '.join(missing)}; this source needs fast-flights 2.x. "
-                f"Run: {_INSTALL_HINT}"
+                f"fast-flights {found} lacks the API this source uses ({e}); "
+                f"it needs fast-flights 2.x. Run: {_INSTALL_HINT}"
             )
         primp = _installed_version("primp")
         if _major(primp) >= _PRIMP_BELOW_MAJOR:
@@ -55,12 +54,7 @@ class GoogleFlightsSource:
         return True, "Google Flights source ready (via fast-flights)."
 
     def search(self, request: SearchRequest) -> list[FlightOffer]:
-        from fast_flights import (
-            FlightData,
-            Passengers,
-            create_filter,
-            get_flights_from_filter,
-        )
+        FlightData, Passengers, create_filter, get_flights_from_filter = _search_api()
 
         flight_data = [
             FlightData(
@@ -103,6 +97,21 @@ class GoogleFlightsSource:
                 offers.append(offer)
 
         return offers
+
+
+def _search_api():
+    """The fast-flights names :meth:`GoogleFlightsSource.search` uses.
+
+    Raises ImportError when the installed fast-flights lacks them (fast-flights 3).
+    """
+    from fast_flights import (
+        FlightData,
+        Passengers,
+        create_filter,
+        get_flights_from_filter,
+    )
+
+    return FlightData, Passengers, create_filter, get_flights_from_filter
 
 
 def _installed_version(distribution: str) -> str | None:

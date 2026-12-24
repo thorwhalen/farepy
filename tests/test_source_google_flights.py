@@ -4,8 +4,10 @@ The fixture mirrors the attribute shape of fast-flights' ``Flight``; a fake
 ``fast_flights`` module stands in for the library, so nothing is fetched.
 """
 
+import re
 import sys
 import types
+from pathlib import Path
 
 import pytest
 
@@ -43,6 +45,8 @@ def fake_fast_flights(monkeypatch, flights):
     for fn in (FlightData, Passengers, create_filter, get_flights_from_filter):
         setattr(module, fn.__name__, fn)
     monkeypatch.setitem(sys.modules, "fast_flights", module)
+    # The versions installed on the machine must not decide the result
+    monkeypatch.setattr(gf, "_installed_version", lambda name: None)
     return calls
 
 
@@ -124,8 +128,22 @@ def test_fast_flights_without_the_search_api_is_not_available(monkeypatch):
     monkeypatch.setitem(sys.modules, "fast_flights", module)
     _versions(monkeypatch, **{"fast-flights": "3.1.0", "primp": "2.0.2"})
     ok, msg = GoogleFlightsSource().is_available()
-    assert not ok
-    assert "3.1.0" in msg and "FlightData" in msg and "get_flights_from_filter" in msg
+    assert not ok and "3.1.0" in msg and "FlightData" in msg
+
+
+def test_fast_flights_of_unknown_version_is_named_so(monkeypatch):
+    monkeypatch.setitem(sys.modules, "fast_flights", types.ModuleType("fast_flights"))
+    _versions(monkeypatch)
+    ok, msg = GoogleFlightsSource().is_available()
+    assert not ok and "fast-flights (unknown version) lacks" in msg
+
+
+def test_the_extras_carry_the_bounds_the_source_checks():
+    pyproject = (Path(__file__).parents[1] / "pyproject.toml").read_text()
+    bounds = f'"fast-flights>=2.2,<3", "primp<{gf._PRIMP_BELOW_MAJOR}"'
+    for extra in ("google_flights", "all"):
+        (line,) = re.findall(rf"^{extra} = \[.*\]$", pyproject, flags=re.M)
+        assert bounds in line, line
 
 
 @pytest.mark.parametrize("primp", ["1.3.1", "2.0.2"])
