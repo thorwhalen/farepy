@@ -1,12 +1,15 @@
 """Search orchestration -- the main entry point for flight searches."""
 
+import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, replace
 
 from farepy.base import FlightOffer, SearchRequest, SearchResult
 from farepy.cache import get_cached, is_mergeable, put_cache
 from farepy.sources import ALL_SOURCES, make_source
-from farepy.util import extract_time, now_iso, parse_leg, time_in_range
+from farepy.util import extract_time, now_iso, one_line, parse_leg, time_in_range
+
+logger = logging.getLogger(__name__)
 
 
 def search_flights(
@@ -135,7 +138,9 @@ def search_flights(
             source = make_source(name)
             return name, source.search(request)
         except Exception as e:
-            return name, str(e)
+            # The result keeps one line; the whole error goes to the log
+            logger.debug("source %s failed", name, exc_info=True)
+            return name, one_line(str(e))
 
     with ThreadPoolExecutor(max_workers=len(to_ask) or 1) as executor:
         futures = {executor.submit(_query_source, name): name for name in to_ask}

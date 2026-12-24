@@ -197,13 +197,16 @@ def _convert_flight(flight, request: SearchRequest) -> FlightOffer | None:
 
 
 def _parse_price(price_str: str) -> float | None:
-    """Parse a price string like '$342' or '€1,234' to a float.
+    """Parse a price string like '$342' or '€1,234' to a float; None if no price.
+
+    fast-flights gives ``"0"`` for a row without a price, so 0 is no price.
 
     >>> _parse_price('$342')
     342.0
     >>> _parse_price('€1,234')
     1234.0
     >>> _parse_price('')
+    >>> _parse_price('0')
     """
     if not price_str:
         return None
@@ -211,9 +214,10 @@ def _parse_price(price_str: str) -> float | None:
     if not cleaned:
         return None
     try:
-        return float(cleaned)
+        price = float(cleaned)
     except ValueError:
         return None
+    return price if price > 0 else None
 
 
 def _parse_12h_time(time_str: str) -> str:

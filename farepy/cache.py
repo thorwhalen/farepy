@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import os
 import re
+import secrets
 from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -149,8 +151,31 @@ def put_cache(
     for offer in data.get("offers", []):
         offer.pop("raw", None)
 
-    path.write_text(json.dumps(data, indent=2, default=str))
+    _write_atomically(path, json.dumps(data, indent=2, default=str))
     return fname
+
+
+def _write_atomically(path: Path, text: str) -> None:
+    """Write ``text`` to ``path`` so that a reader sees the old file or the new, whole.
+
+    The temporary file is hidden and does not end in ``.json``, so listing and
+    clearing the cache never see it. It is created as ``open(path, "w")`` creates a
+    file (mode 0o666 less the umask), so the entry is as readable as before.
+    """
+    while True:
+        tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+        try:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+            break
+        except FileExistsError:
+            continue
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def list_cached_searches(*, cache_dir: str | None = None) -> list[dict]:
@@ -201,10 +226,16 @@ def get_cached_result(cache_id: str, *, cache_dir: str | None = None) -> dict:
 
 
 def clear_cache(*, cache_dir: str | None = None) -> dict:
-    """Clear all cached results. Returns count of files removed."""
+    """Clear all cached results. Returns count of files removed.
+
+    A file another process removed first is skipped, not counted.
+    """
     d = _cache_dir(cache_dir)
     count = 0
     for path in d.glob("*.json"):
-        path.unlink()
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            continue
         count += 1
     return {"cleared": count}
