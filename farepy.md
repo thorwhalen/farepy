@@ -1,4 +1,4 @@
-> built 2026-12-24 09:15 UTC from 427668b (main) · farepy 0.1.15. Details: build_info.json
+> built 2026-12-24 09:25 UTC from 491c53a (main) · farepy 0.1.16. Details: build_info.json
 
 # index.html.md
 
@@ -393,6 +393,8 @@ Generate a deterministic cache key from search parameters.
 
 Clear all cached results. Returns count of files removed.
 
+A file another process removed first is skipped, not counted.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -602,14 +604,15 @@ Internal utilities for farepy.
 
 ### Functions
 
-| [`check_api_key`](_autosummary/farepy.util.html.md#farepy.util.check_api_key)(env_var, \*, service_name, ...)   | Check for an API key, returning (value, message).             |
-|--------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| [`extract_time`](_autosummary/farepy.util.html.md#farepy.util.extract_time)(iso_datetime)                      | Extract HH:MM from an ISO 8601 datetime string.               |
-| [`now_iso`](_autosummary/farepy.util.html.md#farepy.util.now_iso)()                                       | Return current UTC time as ISO 8601 string.                   |
-| [`parse_iso_duration`](_autosummary/farepy.util.html.md#farepy.util.parse_iso_duration)(duration)                    | Parse ISO 8601 duration string to minutes.                    |
-| [`parse_leg`](_autosummary/farepy.util.html.md#farepy.util.parse_leg)(leg)                                  | Parse a leg string like 'MRS-REK' into (origin, destination). |
-| [`reformat_date`](_autosummary/farepy.util.html.md#farepy.util.reformat_date)(date_str, \*[, to_kiwi])          | Convert between date formats.                                 |
-| [`time_in_range`](_autosummary/farepy.util.html.md#farepy.util.time_in_range)(time_str, \*[, after, before])    | Check if a HH:MM time falls within the given range.           |
+| [`check_api_key`](_autosummary/farepy.util.html.md#farepy.util.check_api_key)(env_var, \*, service_name, ...)   | Check for an API key, returning (value, message).                           |
+|--------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`extract_time`](_autosummary/farepy.util.html.md#farepy.util.extract_time)(iso_datetime)                      | Extract HH:MM from an ISO 8601 datetime string.                             |
+| [`now_iso`](_autosummary/farepy.util.html.md#farepy.util.now_iso)()                                       | Return current UTC time as ISO 8601 string.                                 |
+| [`one_line`](_autosummary/farepy.util.html.md#farepy.util.one_line)(message, \*[, max_chars])              | The first non-blank line of `message`, cut to `max_chars` with an ellipsis. |
+| [`parse_iso_duration`](_autosummary/farepy.util.html.md#farepy.util.parse_iso_duration)(duration)                    | Parse ISO 8601 duration string to minutes.                                  |
+| [`parse_leg`](_autosummary/farepy.util.html.md#farepy.util.parse_leg)(leg)                                  | Parse a leg string like 'MRS-REK' into (origin, destination).               |
+| [`reformat_date`](_autosummary/farepy.util.html.md#farepy.util.reformat_date)(date_str, \*[, to_kiwi])          | Convert between date formats.                                               |
+| [`time_in_range`](_autosummary/farepy.util.html.md#farepy.util.time_in_range)(time_str, \*[, after, before])    | Check if a HH:MM time falls within the given range.                         |
 
 ### farepy.util.check_api_key(env_var, `*`, service_name, signup_url, explicit_value=None)
 
@@ -648,6 +651,27 @@ behind it must not be a deprecated one.
 ...     s = now_iso()
 >>> bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", s))
 True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### farepy.util.one_line(message, `*`, max_chars=300)
+
+The first non-blank line of `message`, cut to `max_chars` with an ellipsis.
+
+Error messages from scraping libraries can carry a whole page; a source’s
+failure is reported in one line.
+
+```pycon
+>>> one_line("No flights found:\n<html>...")
+'No flights found:'
+>>> one_line("\n  Timed out  \nmore")
+'Timed out'
+>>> one_line("x" * 10, max_chars=5)
+'xxxx…'
+>>> one_line("")
+''
 ```
 
 * **Return type:**
@@ -755,7 +779,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 09:15 UTC** from commit 427668b on branch main, for **farepy 0.1.15** (from pyproject.toml).
+This documentation was built on **2026-12-24 09:25 UTC** from commit 491c53a on branch main, for **farepy 0.1.16** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -764,9 +788,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 427668b2413fc3e3e0f6c6336b2bde2f96ad4ea0 |
+| Commit              | 491c53ab52405c86e287be9ceba2f11245d38fa3 |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.15                                   |
+| Tags at this commit | 0.1.16                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/farepy     |
 
@@ -775,9 +799,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/farepy                                                             |
-| Run          | 51553242279                                                                   |
+| Run          | 51554832051                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 07dcc4e3662d9cea27dd43da49ee6e98b4c03c51 (in the history of the built commit) |
+| Event commit | 37a73fb3ab01696f2cce83e0d868a189a557b887 (in the history of the built commit) |
 
 ## Tools
 
@@ -802,13 +826,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.15, the same as the documented version.
+Latest release: 0.1.16, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/farepy && cd farepy
-git checkout 427668b2413fc3e3e0f6c6336b2bde2f96ad4ea0
+git checkout 491c53ab52405c86e287be9ceba2f11245d38fa3
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

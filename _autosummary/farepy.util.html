@@ -97,6 +97,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#farepy.util.check_api_key"><code class="docutils literal notranslate"><span class="pre">check_api_key()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.util.extract_time"><code class="docutils literal notranslate"><span class="pre">extract_time()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.util.now_iso"><code class="docutils literal notranslate"><span class="pre">now_iso()</span></code></a></li>
+<li><a class="reference internal" href="#farepy.util.one_line"><code class="docutils literal notranslate"><span class="pre">one_line()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.util.parse_iso_duration"><code class="docutils literal notranslate"><span class="pre">parse_iso_duration()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.util.parse_leg"><code class="docutils literal notranslate"><span class="pre">parse_leg()</span></code></a></li>
 <li><a class="reference internal" href="#farepy.util.reformat_date"><code class="docutils literal notranslate"><span class="pre">reformat_date()</span></code></a></li>
@@ -155,16 +156,19 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><a class="reference internal" href="#farepy.util.now_iso" title="farepy.util.now_iso"><code class="xref py py-obj docutils literal notranslate"><span class="pre">now_iso</span></code></a>()</p></td>
 <td><p>Return current UTC time as ISO 8601 string.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#farepy.util.parse_iso_duration" title="farepy.util.parse_iso_duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_iso_duration</span></code></a>(duration)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#farepy.util.one_line" title="farepy.util.one_line"><code class="xref py py-obj docutils literal notranslate"><span class="pre">one_line</span></code></a>(message, *[, max_chars])</p></td>
+<td><p>The first non-blank line of <code class="docutils literal notranslate"><span class="pre">message</span></code>, cut to <code class="docutils literal notranslate"><span class="pre">max_chars</span></code> with an ellipsis.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.util.parse_iso_duration" title="farepy.util.parse_iso_duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_iso_duration</span></code></a>(duration)</p></td>
 <td><p>Parse ISO 8601 duration string to minutes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.util.parse_leg" title="farepy.util.parse_leg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_leg</span></code></a>(leg)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#farepy.util.parse_leg" title="farepy.util.parse_leg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_leg</span></code></a>(leg)</p></td>
 <td><p>Parse a leg string like 'MRS-REK' into (origin, destination).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#farepy.util.reformat_date" title="farepy.util.reformat_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reformat_date</span></code></a>(date_str, *[, to_kiwi])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.util.reformat_date" title="farepy.util.reformat_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reformat_date</span></code></a>(date_str, *[, to_kiwi])</p></td>
 <td><p>Convert between date formats.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#farepy.util.time_in_range" title="farepy.util.time_in_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_in_range</span></code></a>(time_str, *[, after, before])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#farepy.util.time_in_range" title="farepy.util.time_in_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_in_range</span></code></a>(time_str, *[, after, before])</p></td>
 <td><p>Check if a HH:MM time falls within the given range.</p></td>
 </tr>
 </tbody>
@@ -211,6 +215,29 @@ behind it must not be a deprecated one.</p>
 </span><span data-line="4"><span class="gp">... </span>    <span class="n">s</span> <span class="o">=</span> <span class="n">now_iso</span><span class="p">()</span>
 </span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\d</span><span class="si">{4}</span><span class="s2">-\d</span><span class="si">{2}</span><span class="s2">-\d</span><span class="si">{2}</span><span class="s2">T\d</span><span class="si">{2}</span><span class="s2">:\d</span><span class="si">{2}</span><span class="s2">:\d</span><span class="si">{2}</span><span class="s2">Z"</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
 </span><span data-line="6"><span class="go">True</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="farepy.util.one_line">
+<span class="sig-prename descclassname"><span class="pre">farepy.util.</span></span><span class="sig-name descname"><span class="pre">one_line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/farepy/util.html#one_line"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#farepy.util.one_line" title="Link to this definition">#</a></dt>
+<dd><p>The first non-blank line of <code class="docutils literal notranslate"><span class="pre">message</span></code>, cut to <code class="docutils literal notranslate"><span class="pre">max_chars</span></code> with an ellipsis.</p>
+<p>Error messages from scraping libraries can carry a whole page; a source’s
+failure is reported in one line.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">one_line</span><span class="p">(</span><span class="s2">"No flights found:</span><span class="se">\n</span><span class="s2">&lt;html&gt;..."</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">'No flights found:'</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">one_line</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">  Timed out  </span><span class="se">\n</span><span class="s2">more"</span><span class="p">)</span>
+</span><span data-line="4"><span class="go">'Timed out'</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">one_line</span><span class="p">(</span><span class="s2">"x"</span> <span class="o">*</span> <span class="mi">10</span><span class="p">,</span> <span class="n">max_chars</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span data-line="6"><span class="go">'xxxx…'</span>
+</span><span data-line="7"><span class="gp">&gt;&gt;&gt; </span><span class="n">one_line</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+</span><span data-line="8"><span class="go">''</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -336,7 +363,7 @@ with <code class="docutils literal notranslate"><span class="pre">&quot;08:00&qu
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e2f3408e"></script>
+      <script src="../_static/documentation_options.js?v=d50bcae4"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

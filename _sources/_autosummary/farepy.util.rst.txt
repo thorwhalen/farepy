@@ -11,6 +11,7 @@ farepy.util
       check_api_key
       extract_time
       now_iso
+      one_line
       parse_iso_duration
       parse_leg
       reformat_date

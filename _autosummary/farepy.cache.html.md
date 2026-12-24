@@ -24,6 +24,8 @@ Generate a deterministic cache key from search parameters.
 
 Clear all cached results. Returns count of files removed.
 
+A file another process removed first is skipped, not counted.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
